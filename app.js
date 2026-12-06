@@ -6,6 +6,10 @@
     employees: "aloYellowAdminSystem.employees.v1",
     pricing: "aloYellowAdminSystem.pricing.v1"
   };
+  const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
+  const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
+  const defaultSettings = { name: "Alo yellow", primary: "#e2ad00", navy: "#071f2f", payment: "cash", language: "ar" };
+  let settings = (() => { try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }; } catch { return { ...defaultSettings }; } })();
   const SESSION_KEY = "aloYellowAdminSystem.session.v2";
   const DATA_VERSION_KEY = "aloYellowAdminSystem.dataVersion";
   const defaultPricing = {
@@ -58,8 +62,45 @@
     bookings: ["الحجوزات", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها"],
     employees: ["الموظفون", "إدارة بيانات الفريق وحالة العمل"],
     reports: ["التقارير", "المؤشرات المالية والتشغيلية"],
-    pricing: ["الأسعار والخدمات", "إدارة الخدمات وفئات السيارات وأسعارها"]
+    pricing: ["الأسعار والخدمات", "إدارة الخدمات وفئات السيارات وأسعارها"],
+    settings: ["إعدادات النظام", "تخصيص هوية النظام وتفضيلات التشغيل"]
   };
+
+  const translations = {
+    "الرئيسية":"Home", "الحجوزات":"Bookings", "الموظفون":"Employees", "التقارير":"Reports", "الأسعار والخدمات":"Services & pricing", "إعدادات النظام":"System settings",
+    "ملخص تشغيل الشركة اليوم":"Today's operations overview", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها":"Create, review, invoice, or cancel bookings", "إدارة بيانات الفريق وحالة العمل":"Manage team and work status", "المؤشرات المالية والتشغيلية":"Financial and operational metrics", "إدارة الخدمات وفئات السيارات وأسعارها":"Manage services, vehicle categories, and prices", "تخصيص هوية النظام وتفضيلات التشغيل":"Customize system identity and preferences",
+    "حفظ سحابي":"Cloud sync", "+ حجز جديد":"+ New booking", "إعداد الأسعار والخدمات":"Service and pricing settings", "إضافة خدمة":"Add service", "إضافة فئة سيارة":"Add vehicle category", "إعدادات النظام":"System settings", "خصص هوية لوحة الإدارة وتفضيلات التشغيل.":"Customize the admin panel and operating preferences.",
+    "هوية النظام":"System identity", "تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.":"These settings apply to the admin panel in this browser.", "اسم النظام":"System name", "اللون الأساسي":"Primary color", "لون القائمة الجانبية":"Sidebar color", "تفضيل التشغيل":"Default payment method", "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "حفظ الإعدادات":"Save settings", "إدارة البيانات":"Data management", "حذف الحجوزات والموظفين والأسعار وفئات السيارات من هذا النظام وقاعدة البيانات السحابية.":"Delete bookings, employees, prices, and vehicle categories from this system and cloud database.", "مسح كل بيانات النظام":"Clear all system data", "مدير النظام":"System admin", "موظف كاشير":"Cashier", "خروج":"Log out", "منطقة الفريق":"Team portal", "أهلاً بك من جديد":"Welcome back", "اسم المستخدم":"Username", "كلمة المرور":"Password", "دخول النظام":"Sign in",
+    "لوحة التشغيل":"Operations", "واجهة العملاء":"Customer site", "فتح الموقع":"Open website", "ملخص الحجوزات والتحصيل اليوم":"Today's bookings and payments", "مركز التشغيل":"Operations center", "صباح الشغل المنظم 👋":"A well organized day 👋", "تابع حركة الحجوزات والتحصيل والفريق من مكان واحد.":"Track bookings, payments, and your team in one place.", "إضافة حجز سريع":"Quick booking", "حجوزات اليوم":"Today's bookings", "تحصيل اليوم":"Today's payments", "الموظفون النشطون":"Active employees", "حالة الفريق":"Team status", "المهام النشطة الآن.":"Active jobs right now.", "الإدارة":"Manage", "عرض الكل":"View all", "الحجوزات":"Bookings", "آخر الحجوزات وحالتها الحالية.":"Recent bookings and their status.", "لا توجد حجوزات":"No bookings", "غير معيّن":"Unassigned", "إضافة حجز":"Add booking", "إدارة بيانات الفريق وحالة العمل والمهام المسندة.":"Manage team profiles, availability, and assigned jobs.", "+ إضافة موظف":"+ Add employee", "التقارير":"Reports", "الأسعار والخدمات":"Services & pricing", "إضافة فئة سيارة":"Add vehicle category", "كل الحالات":"All statuses", "محجوز":"Booked", "ملغي":"Cancelled", "كل الموظفين":"All employees", "نشط":"Active", "موقوف":"Inactive", "بحث":"Search", "مسح الفلاتر":"Clear filters", "تعديل":"Edit", "إلغاء":"Cancel", "الفاتورة":"Invoice", "حفظ الحجز":"Save booking", "إلغاء الحجز":"Cancel booking", "إضافة موظف":"Add employee", "حفظ الموظف":"Save employee", "اسم العميل":"Customer name", "رقم الموبايل":"Mobile number", "رقم لوحة السيارة":"License plate", "نوع السيارة":"Vehicle type", "الخدمة":"Service", "التاريخ":"Date", "الوقت":"Time", "الموظف المسؤول":"Assigned employee", "طريقة الدفع":"Payment method", "الإجمالي المحسوب":"Calculated total", "ملاحظات":"Notes", "الاسم الكامل":"Full name", "الوظيفة":"Role", "منطقة العمل":"Work area", "الوردية":"Shift", "حالة الموظف":"Employee status", "تأكيد الإجراء":"Confirm action", "هل تريد المتابعة؟":"Do you want to continue?", "رجوع":"Go back", "تأكيد":"Confirm", "الرئيسية":"Home", "المؤشرات المالية والتشغيلية":"Financial and operational metrics"
+  };
+
+  function applySettings() {
+    document.documentElement.style.setProperty("--gold", settings.primary);
+    document.documentElement.style.setProperty("--gold-2", tintColor(settings.primary));
+    document.documentElement.style.setProperty("--navy", settings.navy);
+    document.title = `${settings.name} | ${settings.language === "ar" ? "النظام الإداري" : "Admin system"}`;
+    document.querySelectorAll("[data-brand-name]").forEach(node => node.textContent = settings.name);
+    document.documentElement.lang = settings.language;
+    document.documentElement.dir = settings.language === "ar" ? "rtl" : "ltr";
+    document.getElementById("languageToggle").textContent = settings.language === "ar" ? "English" : "العربية";
+    document.getElementById("languageToggle").setAttribute("aria-label", settings.language === "ar" ? "Change language" : "تغيير اللغة");
+    document.querySelectorAll("body *").forEach(element => {
+      for (const node of element.childNodes) if (node.nodeType === Node.TEXT_NODE) {
+        const raw = node.textContent.trim();
+        if (translations[raw]) node.textContent = node.textContent.replace(raw, settings.language === "en" ? translations[raw] : Object.keys(translations).find(key => translations[key] === raw) || raw);
+      }
+    });
+    const nameInput = document.getElementById("systemName");
+    if (nameInput && document.activeElement !== nameInput) nameInput.value = settings.name;
+    const primaryInput = document.getElementById("primaryColor"); if (primaryInput) primaryInput.value = settings.primary;
+    const navyInput = document.getElementById("navyColor"); if (navyInput) navyInput.value = settings.navy;
+    const paymentInput = document.getElementById("defaultPayment"); if (paymentInput) paymentInput.value = settings.payment || "cash";
+  }
+
+  function tintColor(hex) {
+    const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => parseInt(value, 16)) || [255, 216, 77];
+    return `#${values.map(value => Math.round(value + (255 - value) * .3).toString(16).padStart(2, "0")).join("")}`;
+  }
 
   const defaultEmployees = [
     { id: "EMP-1001", name: "أحمد محمود", phone: "01012345678", role: "washer", zone: "مدينة نصر", shift: "morning", active: true },
@@ -167,11 +208,13 @@
     const response = await apiFetch("/api/state", { method: "PUT", body: JSON.stringify({ revision: serverRevision, data: appState() }) });
     if (response.status === 409) {
       await loadRemoteState(true);
+      if (localStorage.getItem(CLEAR_PENDING_KEY) === "1") return pushRemoteState();
       return;
     }
     if (!response.ok) throw new Error("remote_save_failed");
     const result = await response.json();
     serverRevision = Number(result.revision) || serverRevision + 1;
+    localStorage.removeItem(CLEAR_PENDING_KEY);
   }
 
   function mergeById(remoteRows, localRows) {
@@ -191,6 +234,11 @@
       return;
     }
     const local = appState(), remote = result.data;
+    if (localStorage.getItem(CLEAR_PENDING_KEY) === "1" && session?.role === "admin") {
+      bookings = []; employees = []; pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
+      localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+      remoteReady = true; scheduleRemoteSync(); return;
+    }
     bookings = mergeById(remote.bookings, local.bookings);
     employees = mergeById(remote.employees, local.employees);
     if (importLocal && session?.role === "admin") pricing = local.pricing || remote.pricing;
@@ -256,7 +304,7 @@
   }
 
   function updateClock() {
-    document.getElementById("currentDate").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+    document.getElementById("currentDate").textContent = new Date().toLocaleDateString(settings.language === "ar" ? "ar-EG" : "en-US", { weekday: "long", day: "numeric", month: "long" });
   }
 
   function applySession() {
@@ -272,14 +320,14 @@
     document.getElementById("sessionName").textContent = session.name;
     document.getElementById("sessionRole").textContent = isAdmin ? "مدير النظام" : "موظف كاشير";
     document.getElementById("userAvatar").textContent = session.name.charAt(0);
-    if (!isAdmin && ["employees", "reports", "pricing"].includes(activeView)) activeView = "dashboard";
+    if (!isAdmin && ["employees", "reports", "pricing", "settings"].includes(activeView)) activeView = "dashboard";
     switchView(activeView);
     renderAll();
   }
 
   function switchView(view) {
     if (!viewMeta[view]) view = "dashboard";
-    if (session?.role !== "admin" && ["employees", "reports", "pricing"].includes(view)) view = "dashboard";
+    if (session?.role !== "admin" && ["employees", "reports", "pricing", "settings"].includes(view)) view = "dashboard";
     activeView = view;
     document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
     document.querySelectorAll("[data-view-panel]").forEach(panel => {
@@ -290,6 +338,7 @@
     document.getElementById("pageTitle").textContent = viewMeta[view][0];
     document.getElementById("pageSubtitle").textContent = viewMeta[view][1];
     document.getElementById("appShell").classList.remove("menu-open");
+    applySettings();
     if (view === "reports") renderReports();
     if (view === "pricing") renderPricing();
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -302,6 +351,7 @@
     renderReports();
     renderPricing();
     populateBookingOptions();
+    applySettings();
   }
 
   function renderDashboard() {
@@ -511,7 +561,8 @@
     document.getElementById("bookingDate").value = booking?.date || localDate();
     document.getElementById("bookingTime").value = booking?.time || new Date().toTimeString().slice(0, 5);
     document.getElementById("assignedEmployee").value = booking?.employeeId || "";
-    document.getElementById("paymentMethod").value = booking?.payment || "cash";
+    document.getElementById("paymentMethod").value = booking?.payment || settings.payment || "cash";
+    document.getElementById("defaultPayment").value = settings.payment || "cash";
     document.getElementById("bookingNotes").value = booking?.notes || "";
     updateBookingTotalLock(booking);
     if (booking) document.getElementById("bookingTotal").value = Number(booking.total) || 0;
@@ -608,7 +659,7 @@
   function reportRows() {
     const d=reportData(), from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
     return { d, rows: [
-      ["Alo Yellow","تقرير الحجوزات","من "+from,"إلى "+to],[],["المؤشر","القيمة"],
+      [settings.name,"تقرير الحجوزات","من "+from,"إلى "+to],[],["المؤشر","القيمة"],
       ["إجمالي الحجوزات",d.source.length],["الإيرادات المدفوعة (ج.م)",d.revenue],["الحجوزات الملغاة",d.cancelled.length],
       ["عدد المدفوعات المسجلة",d.paid.length],[],["طرق الدفع","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],
       ...d.payments.map(x=>[x.name,x.count,x.amount]),[],["الخدمات","عدد الحجوزات"],...d.services.map(x=>[x.name,x.count]),
@@ -655,19 +706,46 @@
       ["فئة السيارة",b.vehicle],["الخدمة",b.pricingSnapshot?.serviceName||b.serviceName],
       ["موعد الحجز",formatDate(b.date)+" - "+b.time],["طريقة الدفع",paymentLabels[b.payment]||"غير محدد"],
       ["حالة الدفع",paymentStatusLabels[b.paymentStatus]||paymentStatusLabels.unknown]];
-    const contents='<header class="brand"><h1>Alo Yellow</h1><div>فاتورة حجز</div></header><h2>فاتورة رقم '+escapeHtml(number)+'</h2><table><tbody>'+
+    const contents='<header class="brand"><h1>'+escapeHtml(settings.name)+'</h1><div>فاتورة حجز</div></header><h2>فاتورة رقم '+escapeHtml(number)+'</h2><table><tbody>'+
       rows.map(r=>"<tr><th>"+escapeHtml(r[0])+"</th><td>"+escapeHtml(r[1])+"</td></tr>").join("")+
       '</tbody></table><p class="amount">الإجمالي: '+amount+' ج.م</p><p class="muted">حالة الحجز: '+escapeHtml(statusLabels[b.status]||"محجوز")+'</p>';
-    printableDocument("فاتورة "+number,contents,"Alo Yellow - فاتورة "+number+"\nالعميل: "+b.customer+"\nالإجمالي: "+amount+" ج.م");
+    printableDocument("فاتورة "+number,contents,settings.name+" - فاتورة "+number+"\nالعميل: "+b.customer+"\nالإجمالي: "+amount+" ج.م");
   }
   function exportReportPdf() {
     const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
     const rows=result.rows.map((row,i)=>"<tr>"+row.map(v=>i===0?"<th>"+escapeHtml(v)+"</th>":"<td>"+escapeHtml(v)+"</td>").join("")+"</tr>").join("");
-    const contents='<header class="brand"><h1>Alo Yellow</h1><div>تقرير الحجوزات من '+escapeHtml(from)+' إلى '+escapeHtml(to)+'</div></header><table><tbody>'+rows+'</tbody></table>';
-    printableDocument("تقرير Alo Yellow",contents,"تقرير Alo Yellow: "+d.source.length+" حجز، الإيرادات المدفوعة "+d.revenue+" جنيه، الملغاة "+d.cancelled.length);
+    const contents='<header class="brand"><h1>'+escapeHtml(settings.name)+'</h1><div>تقرير الحجوزات من '+escapeHtml(from)+' إلى '+escapeHtml(to)+'</div></header><table><tbody>'+rows+'</tbody></table>';
+    printableDocument("تقرير "+settings.name,contents,"تقرير "+settings.name+": "+d.source.length+" حجز، الإيرادات المدفوعة "+d.revenue+" جنيه، الملغاة "+d.cancelled.length);
   }
 
   function bindEvents() {
+    document.getElementById("languageToggle").addEventListener("click", () => {
+      settings.language = settings.language === "ar" ? "en" : "ar";
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      updateClock(); applySettings(); renderAll(); switchView(activeView);
+    });
+    document.getElementById("settingsForm").addEventListener("submit", event => {
+      event.preventDefault();
+      settings.name = document.getElementById("systemName").value.trim() || defaultSettings.name;
+      settings.primary = document.getElementById("primaryColor").value;
+      settings.navy = document.getElementById("navyColor").value;
+      settings.payment = document.getElementById("defaultPayment").value;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); applySettings();
+      showToast(settings.language === "ar" ? "تم حفظ إعدادات النظام" : "System settings saved");
+    });
+    document.getElementById("clearAllData").addEventListener("click", () => confirmAction(
+      settings.language === "ar" ? "مسح كل بيانات النظام" : "Clear all system data",
+      settings.language === "ar" ? "سيتم حذف كل الحجوزات والموظفين والخدمات والأسعار من المتصفح وقاعدة البيانات السحابية. لا يمكن التراجع عن هذا الإجراء." : "All bookings, employees, services, and prices will be deleted from this browser and cloud database. This cannot be undone.",
+      settings.language === "ar" ? "مسح كل البيانات" : "Clear all data",
+      async () => {
+        bookings = []; employees = []; pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
+        localStorage.setItem(CLEAR_PENDING_KEY, "1");
+        localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+        clearTimeout(syncTimer);
+        try { await pushRemoteState(); renderAll(); showToast(settings.language === "ar" ? "تم مسح كل البيانات" : "All data cleared"); }
+        catch { scheduleRemoteSync(); showToast(settings.language === "ar" ? "تعذر تحديث قاعدة البيانات السحابية، ستتم إعادة المحاولة عند عودة الاتصال" : "Cloud update failed; it will retry when connected"); }
+      }
+    ));
     document.getElementById("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
       const username = document.getElementById("loginUsername").value.trim().toLowerCase();
@@ -923,12 +1001,16 @@
       if (event.key === STORAGE.employees) employees = readStore(STORAGE.employees, defaultEmployees);
       renderAll();
     });
+    window.addEventListener("online", () => {
+      if (localStorage.getItem(CLEAR_PENDING_KEY) === "1") scheduleRemoteSync();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("reportFrom").value = localDate(-30);
     document.getElementById("reportTo").value = localDate();
     updateClock();
+    applySettings();
     bindEvents();
     applySession();
     if (session?.token) loadRemoteState().then(renderAll).catch(() => {

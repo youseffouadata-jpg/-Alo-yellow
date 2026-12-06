@@ -14,7 +14,7 @@
     <article class="login-card">
       <div class="login-brand">
         <span class="brand-mark">A</span>
-        <div><strong>Alo yellow</strong><small>نظام إدارة الشركة</small></div>
+        <div><strong data-brand-name>Alo yellow</strong><small>نظام إدارة الشركة</small></div>
       </div>
       <div class="login-copy">
         <span class="eyebrow">منطقة الفريق</span>
@@ -35,7 +35,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
         <span class="brand-mark">A</span>
-        <div><strong>Alo yellow</strong><small>لوحة التشغيل</small></div>
+        <div><strong data-brand-name>Alo yellow</strong><small>لوحة التشغيل</small></div>
       </div>
 
       <nav class="main-nav" aria-label="أقسام النظام">
@@ -44,6 +44,7 @@
         <button type="button" data-view="employees" data-admin-only><span class="nav-icon">♟</span><span>الموظفون</span></button>
         <button type="button" data-view="reports" data-admin-only><span class="nav-icon">◫</span><span>التقارير</span></button>
         <button type="button" data-view="pricing" data-admin-only><span class="nav-icon">ج.م</span><span>الأسعار والخدمات</span></button>
+        <button type="button" data-view="settings" data-admin-only><span class="nav-icon">⚙</span><span>إعدادات النظام</span></button>
       </nav>
 
       <div class="sidebar-link-box">
@@ -65,6 +66,7 @@
           <div><h1 id="pageTitle">الرئيسية</h1><p id="pageSubtitle">ملخص الحجوزات والتحصيل اليوم</p></div>
         </div>
         <div class="topbar-actions">
+          <button class="ghost-button" id="languageToggle" type="button" aria-label="تغيير اللغة">English</button>
           <span class="local-badge">حفظ سحابي</span>
           <time id="currentDate"></time>
           <button class="primary-button" type="button" data-open-booking>+ حجز جديد</button>
@@ -176,6 +178,23 @@
           <div class="section-head"><div><h2>إعداد الأسعار والخدمات</h2><p>تُستخدم الأسعار الجديدة للحجوزات الجديدة فقط. تبقى أسعار الحجوزات السابقة محفوظة.</p></div><button class="primary-button" id="addServiceButton" type="button">إضافة خدمة</button></div>
           <div class="filter-bar pricing-toolbar"><button class="ghost-button" id="addVehicleButton" type="button">إضافة فئة سيارة</button><span class="pricing-hint">الخانة الفارغة تعني أن السعر لم يُعتمد بعد.</span></div>
           <div class="table-card"><div class="table-wrap"><table class="pricing-table"><thead id="pricingTableHead"></thead><tbody id="pricingTableBody"></tbody></table></div></div>
+        </section>
+        <section class="view" data-view-panel="settings" hidden data-admin-only>
+          <div class="section-head"><div><h2>إعدادات النظام</h2><p>خصص هوية لوحة الإدارة وتفضيلات التشغيل.</p></div></div>
+          <article class="panel-card settings-card">
+            <div class="panel-head"><div><h3>هوية النظام</h3><p>تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.</p></div></div>
+            <form id="settingsForm" class="form-grid two">
+              <label><span>اسم النظام</span><input id="systemName" maxlength="40" required></label>
+              <label><span>اللون الأساسي</span><input id="primaryColor" type="color" value="#e2ad00"></label>
+              <label><span>لون القائمة الجانبية</span><input id="navyColor" type="color" value="#071f2f"></label>
+              <label class="switch-label"><span>تفضيل التشغيل</span><select id="defaultPayment"><option value="cash">نقداً</option><option value="card">بطاقة بنكية</option><option value="wallet">محفظة إلكترونية</option><option value="instapay">InstaPay</option></select></label>
+              <div class="full modal-actions"><button class="primary-button" type="submit">حفظ الإعدادات</button></div>
+            </form>
+          </article>
+          <article class="panel-card settings-danger">
+            <div class="panel-head"><div><h3>إدارة البيانات</h3><p>حذف الحجوزات والموظفين والأسعار وفئات السيارات من هذا النظام وقاعدة البيانات السحابية.</p></div></div>
+            <button class="danger-button" id="clearAllData" type="button">مسح كل بيانات النظام</button>
+          </article>
         </section>
       </div>
     </main>

@@ -379,4 +379,10 @@ tbody tr:hover { background: #fffdf5; }
 .pricing-table { min-width: 620px; }
 .pricing-table input { min-width: 100px; }
 
+.settings-card, .settings-danger { margin-bottom: 18px; }
+.settings-card .form-grid { margin-top: 18px; }
+.settings-card input[type="color"] { width: 100%; min-height: 46px; padding: 4px; }
+.settings-danger { border-color: #efc9cc; }
+.settings-danger .danger-button { min-height: 44px; padding: 0 16px; }
+
 .export-actions { display: flex; flex-wrap: wrap; gap: 9px; }
