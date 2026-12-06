@@ -32,11 +32,19 @@
     }
   };
 
+  function restoreVehicleCategories(value) {
+    const restored = value && typeof value === "object" ? { ...value } : clone(defaultPricing);
+    if (!Array.isArray(restored.categories) || restored.categories.length === 0) {
+      restored.categories = clone(defaultPricing.categories);
+    }
+    return restored;
+  }
+
   function readPricing() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE.pricing));
       if (!saved || !Array.isArray(saved.services) || !Array.isArray(saved.categories) || !saved.prices) return clone(defaultPricing);
-      return saved;
+      return restoreVehicleCategories(saved);
     } catch { return clone(defaultPricing); }
   }
 
@@ -241,14 +249,14 @@
     }
     bookings = mergeById(remote.bookings, local.bookings);
     employees = mergeById(remote.employees, local.employees);
-    if (importLocal && session?.role === "admin") pricing = local.pricing || remote.pricing;
-    else pricing = remote.pricing || local.pricing;
+    if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
+    else pricing = restoreVehicleCategories(remote.pricing || local.pricing);
     services = pricing.services; categories = pricing.categories;
     localStorage.setItem(STORAGE.bookings, JSON.stringify(bookings));
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     remoteReady = true;
-    if (importLocal || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length) scheduleRemoteSync();
+    if (importLocal || !remote.pricing?.categories?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length) scheduleRemoteSync();
   }
 
   function setSession(value) {
