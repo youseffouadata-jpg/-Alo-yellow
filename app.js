@@ -8,6 +8,7 @@
   };
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
+  const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
   const defaultSettings = { name: "Alo yellow", primary: "#e2ad00", navy: "#071f2f", payment: "cash", language: "ar" };
   let settings = (() => { try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }; } catch { return { ...defaultSettings }; } })();
   const SESSION_KEY = "aloYellowAdminSystem.session.v2";
@@ -34,8 +35,13 @@
 
   function restoreVehicleCategories(value) {
     const restored = value && typeof value === "object" ? { ...value } : clone(defaultPricing);
+    if (localStorage.getItem(DATA_CLEARED_KEY) === "1") return restored;
     if (!Array.isArray(restored.categories) || restored.categories.length === 0) {
       restored.categories = clone(defaultPricing.categories);
+    }
+    if (!Array.isArray(restored.services) || restored.services.length === 0) {
+      restored.services = clone(defaultPricing.services);
+      restored.prices = clone(defaultPricing.prices);
     }
     return restored;
   }
@@ -256,7 +262,7 @@
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     remoteReady = true;
-    if (importLocal || !remote.pricing?.categories?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length) scheduleRemoteSync();
+    if (importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length) scheduleRemoteSync();
   }
 
   function setSession(value) {
@@ -287,6 +293,7 @@
     return legacyMap[value] || "";
   }
   function savePricing() {
+    localStorage.removeItem(DATA_CLEARED_KEY);
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     scheduleRemoteSync();
   }
@@ -748,6 +755,7 @@
       async () => {
         bookings = []; employees = []; pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
         localStorage.setItem(CLEAR_PENDING_KEY, "1");
+        localStorage.setItem(DATA_CLEARED_KEY, "1");
         localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
         clearTimeout(syncTimer);
         try { await pushRemoteState(); renderAll(); showToast(settings.language === "ar" ? "تم مسح كل البيانات" : "All data cleared"); }
