@@ -1,0 +1,940 @@
+(() => {
+  "use strict";
+
+  const STORAGE = {
+    bookings: "aloYellowAdminSystem.bookings.v1",
+    employees: "aloYellowAdminSystem.employees.v1",
+    pricing: "aloYellowAdminSystem.pricing.v1"
+  };
+  const SESSION_KEY = "aloYellowAdminSystem.session.v2";
+  const DATA_VERSION_KEY = "aloYellowAdminSystem.dataVersion";
+  const defaultPricing = {
+    categories: [
+      { id: "small", name: "سيارة صغيرة (سيدان)" },
+      { id: "medium", name: "سيارة وسط (جيب صغير)" },
+      { id: "large", name: "سيارة كبيرة (عائلية)" }
+    ],
+    services: [
+      { id: "external", name: "غسيل خارجي" },
+      { id: "complete", name: "غسيل متكامل" },
+      { id: "premium", name: "عناية بريميوم" },
+      { id: "vip", name: "غسيل VIP داخل وخارج" }
+    ],
+    prices: {
+      external: { small: 55, medium: null, large: null },
+      complete: { small: 89, medium: null, large: null },
+      premium: { small: 149, medium: null, large: null },
+      vip: { small: null, medium: null, large: null }
+    }
+  };
+
+  function readPricing() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE.pricing));
+      if (!saved || !Array.isArray(saved.services) || !Array.isArray(saved.categories) || !saved.prices) return clone(defaultPricing);
+      return saved;
+    } catch { return clone(defaultPricing); }
+  }
+
+  let pricing = readPricing();
+  let services = pricing.services;
+  let categories = pricing.categories;
+
+  const statusLabels = {
+    booked: "محجوز",
+    cancelled: "ملغي",
+    pending: "محجوز",
+    confirmed: "محجوز",
+    completed: "محجوز"
+  };
+
+  const roleLabels = { washer: "مختص غسيل", cashier: "كاشير / حجوزات", supervisor: "مشرف تشغيل" };
+  const shiftLabels = { morning: "صباحية 8ص–4م", evening: "مسائية 4م–12ص", full: "وردية كاملة" };
+  const paymentLabels = { cash: "نقداً", card: "بطاقة بنكية", wallet: "محفظة إلكترونية", instapay: "InstaPay" };
+  const paymentStatusLabels = { paid: "مدفوع", unpaid: "غير مدفوع", unknown: "غير مسجل" };
+
+  const viewMeta = {
+    dashboard: ["الرئيسية", "ملخص تشغيل الشركة اليوم"],
+    bookings: ["الحجوزات", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها"],
+    employees: ["الموظفون", "إدارة بيانات الفريق وحالة العمل"],
+    reports: ["التقارير", "المؤشرات المالية والتشغيلية"],
+    pricing: ["الأسعار والخدمات", "إدارة الخدمات وفئات السيارات وأسعارها"]
+  };
+
+  const defaultEmployees = [
+    { id: "EMP-1001", name: "أحمد محمود", phone: "01012345678", role: "washer", zone: "مدينة نصر", shift: "morning", active: true },
+    { id: "EMP-1002", name: "محمود سامي", phone: "01123456789", role: "washer", zone: "التجمع الخامس", shift: "evening", active: true },
+    { id: "EMP-1003", name: "نورهان علي", phone: "01234567890", role: "cashier", zone: "القاهرة", shift: "full", active: true },
+    { id: "EMP-1004", name: "كريم حسن", phone: "01512345678", role: "supervisor", zone: "مصر الجديدة", shift: "morning", active: false }
+  ];
+
+  let session = readSession();
+  let serverRevision = 0;
+  let remoteReady = false;
+  let syncTimer = 0;
+  let syncQueue = Promise.resolve();
+  let employees = readStore(STORAGE.employees, defaultEmployees);
+  let bookings = migrateBookings(readStore(STORAGE.bookings, createSeedBookings()));
+  let activeView = "dashboard";
+  let confirmCallback = null;
+  let toastTimer = 0;
+
+  function localDate(offset = 0) {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function createSeedBookings() {
+    return [
+      { id: "AY-26001", customer: "محمد أحمد", phone: "01000000001", plate: "أ ب ج ١٢٣٤", location: "مدينة نصر، القاهرة", vehicle: "سيدان", serviceId: "complete", serviceName: "غسيل متكامل", date: localDate(0), time: "10:30", employeeId: "EMP-1001", payment: "cash", total: 89, notes: "", status: "confirmed", createdAt: new Date().toISOString() },
+      { id: "AY-26002", customer: "سارة علي", phone: "01100000002", plate: "س ن ر ٥٦٧٨", location: "التجمع الخامس", vehicle: "دفع رباعي", serviceId: "premium", serviceName: "عناية بريميوم", date: localDate(0), time: "13:00", employeeId: "", payment: "card", total: 169, notes: "الاتصال قبل الوصول", status: "pending", createdAt: new Date().toISOString() },
+      { id: "AY-26003", customer: "أحمد خالد", phone: "01200000003", plate: "م د ص ٩٨٧٦", location: "مصر الجديدة", vehicle: "سيدان", serviceId: "external", serviceName: "غسيل خارجي", date: localDate(0), time: "09:00", employeeId: "EMP-1002", payment: "wallet", total: 55, notes: "", status: "completed", createdAt: new Date(Date.now() - 3600000).toISOString() },
+      { id: "AY-26004", customer: "ياسمين حسن", phone: "01500000004", plate: "ر هـ و ٤٣٢١", location: "المعادي", vehicle: "كبيرة", serviceId: "complete", serviceName: "غسيل متكامل", date: localDate(-1), time: "17:30", employeeId: "EMP-1001", payment: "cash", total: 124, notes: "", status: "completed", createdAt: new Date(Date.now() - 86400000).toISOString() },
+      { id: "AY-26005", customer: "عمر سامي", phone: "01000000005", plate: "ط ع ل ٢٤٦٨", location: "الزمالك", vehicle: "سيدان", serviceId: "external", serviceName: "غسيل خارجي", date: localDate(-2), time: "12:00", employeeId: "", payment: "cash", total: 55, notes: "", status: "cancelled", createdAt: new Date(Date.now() - 172800000).toISOString() }
+    ];
+  }
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+
+  function readStore(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(value) ? value : clone(fallback);
+    } catch {
+      return clone(fallback);
+    }
+  }
+
+  function writeStore(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    scheduleRemoteSync();
+  }
+
+  function migrateBookings(records) {
+    let changed = false;
+    records.forEach(booking => {
+      if (!booking || typeof booking !== "object") return;
+      if (!["booked", "cancelled"].includes(booking.status)) {
+        if (booking.status && !booking.legacyStatus) booking.legacyStatus = booking.status;
+        booking.status = booking.status === "cancelled" ? "cancelled" : "booked";
+        changed = true;
+      }
+      if (!booking.paymentStatus) {
+        booking.paymentStatus = "unknown";
+        changed = true;
+      }
+    });
+    if (changed) writeStore(STORAGE.bookings, records);
+    localStorage.setItem(DATA_VERSION_KEY, "2");
+    return records;
+  }
+
+  function isPaidBooking(booking) {
+    return booking.paymentStatus === "paid" && booking.status !== "cancelled";
+  }
+
+  function readSession() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+      return value && value.token && ["admin", "cashier"].includes(value.role) ? value : null;
+    } catch { return null; }
+  }
+
+  function apiFetch(path, options = {}) {
+    return fetch(path, { ...options, headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + (session?.token || ""),
+      ...(options.headers || {})
+    }});
+  }
+
+  function appState() { return { bookings, employees, pricing }; }
+
+  function scheduleRemoteSync() {
+    if (!session?.token || !remoteReady) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      syncQueue = syncQueue.then(pushRemoteState).catch(() => showToast("تعذر حفظ التغييرات على الخادم"));
+    }, 300);
+  }
+
+  async function pushRemoteState() {
+    if (!session?.token) return;
+    const response = await apiFetch("/api/state", { method: "PUT", body: JSON.stringify({ revision: serverRevision, data: appState() }) });
+    if (response.status === 409) {
+      await loadRemoteState(true);
+      return;
+    }
+    if (!response.ok) throw new Error("remote_save_failed");
+    const result = await response.json();
+    serverRevision = Number(result.revision) || serverRevision + 1;
+  }
+
+  function mergeById(remoteRows, localRows) {
+    const merged = new Map((remoteRows || []).map(row => [row.id, row]));
+    (localRows || []).forEach(row => { if (!merged.has(row.id)) merged.set(row.id, row); });
+    return [...merged.values()];
+  }
+
+  async function loadRemoteState(importLocal = false) {
+    const response = await apiFetch("/api/state");
+    if (!response.ok) throw new Error("remote_load_failed");
+    const result = await response.json();
+    serverRevision = Number(result.revision) || 0;
+    if (!result.data) {
+      remoteReady = true;
+      scheduleRemoteSync();
+      return;
+    }
+    const local = appState(), remote = result.data;
+    bookings = mergeById(remote.bookings, local.bookings);
+    employees = mergeById(remote.employees, local.employees);
+    if (importLocal && session?.role === "admin") pricing = local.pricing || remote.pricing;
+    else pricing = remote.pricing || local.pricing;
+    services = pricing.services; categories = pricing.categories;
+    localStorage.setItem(STORAGE.bookings, JSON.stringify(bookings));
+    localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
+    localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+    remoteReady = true;
+    if (importLocal || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length) scheduleRemoteSync();
+  }
+
+  function setSession(value) {
+    session = value;
+    if (value) sessionStorage.setItem(SESSION_KEY, JSON.stringify(value));
+    else { sessionStorage.removeItem(SESSION_KEY); remoteReady = false; }
+  }
+
+  function escapeHtml(value = "") {
+    return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+  }
+
+  function employeeById(id) { return employees.find(employee => employee.id === id) || null; }
+  function serviceById(id) { return services.find(service => service.id === id) || services[0] || null; }
+  function categoryById(id) { return categories.find(category => category.id === id) || null; }
+  function categoryIdFor(value) {
+    const known = categories.find(category => category.id === value || category.name === value);
+    if (known) return known.id;
+    const legacyMap = { "سيدان": "small", "دفع رباعي": "medium", "كبيرة": "large" };
+    return legacyMap[value] || "";
+  }
+  function savePricing() {
+    localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+    scheduleRemoteSync();
+  }
+  function configuredPrice(serviceId, categoryId) {
+    const value = pricing.prices?.[serviceId]?.[categoryId];
+    return Number.isFinite(Number(value)) && value !== null && value !== "" ? Number(value) : null;
+  }
+  function bookingById(id) { return bookings.find(booking => booking.id === id) || null; }
+  function employeeName(id) { return employeeById(id)?.name || "غير معيّن"; }
+
+  function activeJobs(employeeId) {
+    return bookings.filter(booking => booking.employeeId === employeeId && booking.status === "booked").length;
+  }
+
+  function completedJobs(employeeId, source = bookings) {
+    return source.filter(booking => booking.employeeId === employeeId && booking.status === "booked");
+  }
+
+  function formatDate(dateValue) {
+    if (!dateValue) return "غير محدد";
+    const date = new Date(`${dateValue}T12:00:00`);
+    return date.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function updateClock() {
+    document.getElementById("currentDate").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  }
+
+  function applySession() {
+    if (!session) {
+      document.getElementById("loginView").hidden = false;
+      document.getElementById("appShell").hidden = true;
+      return;
+    }
+    document.getElementById("loginView").hidden = true;
+    document.getElementById("appShell").hidden = false;
+    const isAdmin = session.role === "admin";
+    document.querySelectorAll("[data-admin-only]").forEach(element => { element.hidden = !isAdmin; });
+    document.getElementById("sessionName").textContent = session.name;
+    document.getElementById("sessionRole").textContent = isAdmin ? "مدير النظام" : "موظف كاشير";
+    document.getElementById("userAvatar").textContent = session.name.charAt(0);
+    if (!isAdmin && ["employees", "reports", "pricing"].includes(activeView)) activeView = "dashboard";
+    switchView(activeView);
+    renderAll();
+  }
+
+  function switchView(view) {
+    if (!viewMeta[view]) view = "dashboard";
+    if (session?.role !== "admin" && ["employees", "reports", "pricing"].includes(view)) view = "dashboard";
+    activeView = view;
+    document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+    document.querySelectorAll("[data-view-panel]").forEach(panel => {
+      const selected = panel.dataset.viewPanel === view;
+      panel.hidden = !selected;
+      panel.classList.toggle("active", selected);
+    });
+    document.getElementById("pageTitle").textContent = viewMeta[view][0];
+    document.getElementById("pageSubtitle").textContent = viewMeta[view][1];
+    document.getElementById("appShell").classList.remove("menu-open");
+    if (view === "reports") renderReports();
+    if (view === "pricing") renderPricing();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderBookings();
+    renderEmployees();
+    renderReports();
+    renderPricing();
+    populateBookingOptions();
+  }
+
+  function renderDashboard() {
+    const todayBookings = bookings.filter(booking => booking.date === localDate());
+    const revenue = todayBookings.filter(isPaidBooking).reduce((sum, booking) => sum + Number(booking.total || 0), 0);
+    const activeEmployees = employees.filter(employee => employee.active);
+    document.getElementById("dashToday").textContent = todayBookings.length;
+    document.getElementById("dashRevenue").textContent = `${revenue} ج.م`;
+    document.getElementById("dashEmployees").textContent = activeEmployees.length;
+    document.getElementById("dashTodayHint").textContent = todayBookings.length ? `${todayBookings.filter(item => item.status === "booked").length} محجوزة` : "لا توجد حجوزات";
+    document.getElementById("dashEmployeesHint").textContent = `${activeEmployees.filter(item => item.role === "washer" && activeJobs(item.id) === 0).length} متاحون للتعيين`;
+
+    const dashboardList = document.getElementById("dashboardBookings");
+    const latest = [...todayBookings].sort((a, b) => a.time.localeCompare(b.time)).slice(0, 6);
+    dashboardList.innerHTML = latest.length ? latest.map(booking => `
+      <div class="compact-row">
+        <span class="compact-icon">${escapeHtml(booking.time)}</span>
+        <span><strong>${escapeHtml(booking.customer)}</strong><small>${escapeHtml(booking.serviceName)} · ${escapeHtml(booking.vehicle)}</small></span>
+        <span class="compact-meta"><b>${statusLabels[booking.status]}</b><small>${escapeHtml(employeeName(booking.employeeId))}</small></span>
+      </div>`).join("") : '<div class="empty-box">لا توجد حجوزات اليوم</div>';
+
+    const teamList = document.getElementById("dashboardTeam");
+    const washers = employees.filter(employee => employee.active && employee.role === "washer");
+    teamList.innerHTML = washers.length ? washers.map(employee => {
+      const jobs = activeJobs(employee.id);
+      return `<div class="compact-row"><span class="team-avatar">${escapeHtml(employee.name.charAt(0))}</span><span><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.zone)} · ${shiftLabels[employee.shift]}</small></span><span class="compact-meta"><b>${jobs ? "في مهمة" : "متاح"}</b><small>${jobs} نشطة</small></span></div>`;
+    }).join("") : '<div class="empty-box">لا يوجد مختصون نشطون</div>';
+  }
+
+  function bookingMatchesFilters(booking) {
+    const query = document.getElementById("bookingSearch")?.value.trim().toLowerCase() || "";
+    const status = document.getElementById("bookingStatusFilter")?.value || "all";
+    const date = document.getElementById("bookingDateFilter")?.value || "";
+    const haystack = `${booking.id} ${booking.customer} ${booking.phone} ${booking.plate} ${booking.serviceName} ${booking.vehicle} ${employeeName(booking.employeeId)}`.toLowerCase();
+    return (!query || haystack.includes(query)) && (status === "all" || booking.status === status) && (!date || booking.date === date);
+  }
+
+  function renderBookings() {
+    const body = document.getElementById("bookingsTableBody");
+    const visible = bookings.filter(bookingMatchesFilters).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
+    document.getElementById("bookingsCount").textContent = `${visible.length} حجز`;
+    if (!visible.length) {
+      body.innerHTML = '<tr><td colspan="10"><div class="empty-box">لا توجد حجوزات مطابقة</div></td></tr>';
+      return;
+    }
+    body.innerHTML = visible.map(booking => {
+      const canCancel = booking.status !== "cancelled";
+      return `<tr data-booking-id="${escapeHtml(booking.id)}">
+        <td><span class="booking-id">${escapeHtml(booking.id)}</span></td>
+        <td><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(booking.phone)}<br>${escapeHtml(booking.plate)}</span></td>
+        <td><span class="cell-main">${escapeHtml(booking.serviceName)}</span><span class="cell-sub">${escapeHtml(booking.vehicle)}</span></td>
+        <td><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(booking.time)}</span></td>
+        <td><span class="cell-main">${escapeHtml(employeeName(booking.employeeId))}</span></td>
+        <td><span class="cell-main">${Number(booking.total) || 0} ج.م</span></td>
+        <td>${escapeHtml(paymentLabels[booking.payment] || "غير محدد")}</td>
+        <td>${escapeHtml(paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown)}</td>
+        <td><span class="status-pill status-${booking.status}">${statusLabels[booking.status] || "محجوز"}</span></td>
+        <td><div class="row-actions">
+          <button class="row-action primary" type="button" data-booking-action="invoice">الفاتورة</button>
+          <button class="row-action" type="button" data-booking-action="edit">تعديل</button>
+          ${canCancel ? '<button class="row-action danger" type="button" data-booking-action="cancel">إلغاء</button>' : ""}
+        </div></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderEmployees() {
+    const query = document.getElementById("employeeSearch")?.value.trim().toLowerCase() || "";
+    const state = document.getElementById("employeeStateFilter")?.value || "all";
+    const visible = employees.filter(employee => {
+      const haystack = `${employee.id} ${employee.name} ${employee.phone} ${employee.zone} ${roleLabels[employee.role]}`.toLowerCase();
+      return (!query || haystack.includes(query)) && (state === "all" || (state === "active" ? employee.active : !employee.active));
+    });
+    const grid = document.getElementById("employeeGrid");
+    grid.innerHTML = visible.length ? visible.map(employee => {
+      const completed = completedJobs(employee.id);
+      return `<article class="employee-card" data-employee-id="${escapeHtml(employee.id)}">
+        <div class="employee-card-head"><span class="employee-avatar">${escapeHtml(employee.name.charAt(0))}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.id)} · ${roleLabels[employee.role]}</small></div></div>
+        <div class="employee-info"><span>الهاتف<b>${escapeHtml(employee.phone)}</b></span><span>المنطقة<b>${escapeHtml(employee.zone)}</b></span><span>الوردية<b>${shiftLabels[employee.shift]}</b></span><span>الإنجاز<b>${completed.length} حجز</b></span></div>
+        <div class="employee-card-foot"><span class="employee-state ${employee.active ? "active" : "inactive"}">${employee.active ? "نشط" : "موقوف"}</span><div class="employee-card-actions"><button class="row-action" type="button" data-employee-action="edit">تعديل</button><button class="row-action ${employee.active ? "danger" : "primary"}" type="button" data-employee-action="toggle">${employee.active ? "إيقاف" : "تفعيل"}</button></div></div>
+      </article>`;
+    }).join("") : '<div class="empty-box">لا توجد نتائج مطابقة</div>';
+
+    const active = employees.filter(employee => employee.active);
+    const busy = active.filter(employee => activeJobs(employee.id) > 0);
+    const ranking = employees.map(employee => ({ name: employee.name, count: completedJobs(employee.id).length })).sort((a, b) => b.count - a.count);
+    document.getElementById("employeeTotal").textContent = employees.length;
+    document.getElementById("employeeActive").textContent = active.length;
+    document.getElementById("employeeBusy").textContent = busy.length;
+    document.getElementById("employeeTop").textContent = ranking[0]?.count ? ranking[0].name : "—";
+  }
+
+  function getReportBookings() {
+    const from = document.getElementById("reportFrom")?.value || localDate(-30);
+    const to = document.getElementById("reportTo")?.value || localDate();
+    return bookings.filter(booking => booking.date >= from && booking.date <= to);
+  }
+
+  function renderReports() {
+    const source = getReportBookings();
+    const paid = source.filter(isPaidBooking);
+    const cancelled = source.filter(booking => booking.status === "cancelled");
+    const revenue = paid.reduce((sum, booking) => sum + Number(booking.total || 0), 0);
+    const completion = source.length ? Math.round((paid.length / source.length) * 100) : 0;
+    document.getElementById("reportBookings").textContent = source.length;
+    document.getElementById("reportRevenue").textContent = `${revenue} ج.م`;
+    document.getElementById("reportCompletion").textContent = `${completion}%`;
+    document.getElementById("reportCancelled").textContent = cancelled.length;
+
+    const byService = new Map();
+    source.forEach(booking => {
+      const label = booking.serviceName || serviceById(booking.serviceId)?.name || "خدمة سابقة";
+      byService.set(label, (byService.get(label) || 0) + 1);
+    });
+    renderBars("serviceReport", [...byService].map(([name, count]) => ({ name, count })));
+
+    const byVehicle = new Map();
+    source.forEach(booking => {
+      const name = booking.vehicle || "غير محدد";
+      byVehicle.set(name, (byVehicle.get(name) || 0) + 1);
+    });
+    renderBars("vehicleReport", [...byVehicle].map(([name, count]) => ({ name, count })));
+
+    const byPayment = new Map();
+    paid.forEach(booking => {
+      const name = paymentLabels[booking.payment] || "غير محدد";
+      const item = byPayment.get(name) || { count: 0, revenue: 0 };
+      item.count += 1; item.revenue += Number(booking.total || 0); byPayment.set(name, item);
+    });
+    document.getElementById("paymentReport").innerHTML = [...byPayment].map(([name, item]) => `<div class="performance-row"><span class="team-avatar">ج</span><span><strong>${escapeHtml(name)}</strong><small>${item.count} حجز مدفوع</small></span><b>${item.revenue} ج.م</b></div>`).join("") || '<div class="empty-box">لا توجد مدفوعات خلال الفترة</div>';
+
+    const performance = employees.map(employee => {
+      const jobs = paid.filter(booking => booking.employeeId === employee.id);
+      return { employee, count: jobs.length, revenue: jobs.reduce((sum, booking) => sum + Number(booking.total || 0), 0) };
+    }).sort((a, b) => b.count - a.count);
+    document.getElementById("employeeReport").innerHTML = performance.map(item => `<div class="performance-row"><span class="team-avatar">${escapeHtml(item.employee.name.charAt(0))}</span><span><strong>${escapeHtml(item.employee.name)}</strong><small>${item.count} حجز مدفوع</small></span><b>${item.revenue} ج.م</b></div>`).join("");
+  }
+
+  function renderBars(elementId, entries) {
+    const target = document.getElementById(elementId);
+    if (!target) return;
+    const max = Math.max(1, ...entries.map(item => item.count));
+    target.innerHTML = entries.length ? entries.map(item => `<div class="bar-row"><span>${escapeHtml(item.name)}</span><div class="bar-track"><div class="bar-fill" style="width:${(item.count / max) * 100}%"></div></div><b>${item.count}</b></div>`).join("") : '<div class="empty-box">لا توجد بيانات خلال الفترة</div>';
+  }
+
+  function populateBookingOptions() {
+    const serviceSelect = document.getElementById("serviceType");
+    const employeeSelect = document.getElementById("assignedEmployee");
+    const currentService = serviceSelect.value;
+    const currentEmployee = employeeSelect.value;
+    serviceSelect.innerHTML = services.map(service => `<option value="${service.id}">${escapeHtml(service.name)}</option>`).join("");
+    const vehicleSelect = document.getElementById("vehicleType");
+    const currentVehicle = categoryIdFor(vehicleSelect.value);
+    vehicleSelect.innerHTML = categories.map(category => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.name)}</option>`).join("");
+    employeeSelect.innerHTML = '<option value="">غير معيّن</option>' + employees.filter(employee => employee.active && employee.role === "washer").map(employee => `<option value="${escapeHtml(employee.id)}">${escapeHtml(employee.name)} · ${escapeHtml(employee.zone)}</option>`).join("");
+    if (services.some(service => service.id === currentService)) serviceSelect.value = currentService;
+    if ([...vehicleSelect.options].some(option => option.value === currentVehicle)) vehicleSelect.value = currentVehicle;
+    if ([...employeeSelect.options].some(option => option.value === currentEmployee)) employeeSelect.value = currentEmployee;
+  }
+
+  function calculateBookingTotal() {
+    const price = configuredPrice(document.getElementById("serviceType").value, document.getElementById("vehicleType").value);
+    document.getElementById("bookingTotal").value = price === null ? "" : price;
+  }
+
+  function renderPricing() {
+    const head = document.getElementById("pricingTableHead");
+    const body = document.getElementById("pricingTableBody");
+    if (!head || !body) return;
+    head.innerHTML = `<tr><th>الخدمة</th>${categories.map(category => `<th><input aria-label="اسم فئة السيارة" data-category-name="${escapeHtml(category.id)}" value="${escapeHtml(category.name)}"><button class="row-action danger" type="button" data-remove-category="${escapeHtml(category.id)}">حذف</button></th>`).join("")}<th>إدارة</th></tr>`;
+    body.innerHTML = services.map(service => `<tr><td><input aria-label="اسم الخدمة" data-service-name="${escapeHtml(service.id)}" value="${escapeHtml(service.name)}"></td>${categories.map(category => {
+      const price = configuredPrice(service.id, category.id);
+      return `<td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="سعر ${escapeHtml(service.name)} - ${escapeHtml(category.name)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="غير محدد"></td>`;
+    }).join("")}<td><button class="row-action danger" type="button" data-remove-service="${escapeHtml(service.id)}">حذف</button></td></tr>`).join("");
+  }
+
+  function normalizedId(value) {
+    return value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `item-${Date.now()}`;
+  }
+
+  function updateBookingTotalLock(existing) {
+    const total = document.getElementById("bookingTotal");
+    total.readOnly = Boolean(existing);
+    total.title = existing ? "سعر الحجز محفوظ كما سُجل أول مرة" : "يُحسب السعر من الإعدادات";
+  }
+
+  function openModal(id) {
+    document.getElementById(id).hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).hidden = true;
+    if (!["bookingModal", "employeeModal", "confirmModal"].some(modalId => !document.getElementById(modalId).hidden)) document.body.style.overflow = "";
+  }
+
+  function openBookingForm(id = "") {
+    populateBookingOptions();
+    const booking = id ? bookingById(id) : null;
+    document.getElementById("bookingModalTitle").textContent = booking ? "تعديل الحجز" : "إضافة حجز جديد";
+    document.getElementById("bookingId").value = booking?.id || "";
+    document.getElementById("customerName").value = booking?.customer || "";
+    document.getElementById("customerPhone").value = booking?.phone || "";
+    document.getElementById("vehiclePlate").value = booking?.plate || "";
+    document.getElementById("vehicleType").value = categoryIdFor(booking?.vehicle) || categories[0]?.id || "";
+    document.getElementById("serviceType").value = services.some(item => item.id === booking?.serviceId) ? booking.serviceId : (services[0]?.id || "");
+    document.getElementById("bookingDate").value = booking?.date || localDate();
+    document.getElementById("bookingTime").value = booking?.time || new Date().toTimeString().slice(0, 5);
+    document.getElementById("assignedEmployee").value = booking?.employeeId || "";
+    document.getElementById("paymentMethod").value = booking?.payment || "cash";
+    document.getElementById("bookingNotes").value = booking?.notes || "";
+    updateBookingTotalLock(booking);
+    if (booking) document.getElementById("bookingTotal").value = Number(booking.total) || 0;
+    else calculateBookingTotal();
+    openModal("bookingModal");
+    setTimeout(() => document.getElementById("customerName").focus(), 80);
+  }
+
+  function openEmployeeForm(id = "") {
+    const employee = id ? employeeById(id) : null;
+    document.getElementById("employeeModalTitle").textContent = employee ? "تعديل بيانات الموظف" : "إضافة موظف";
+    document.getElementById("editEmployeeId").value = employee?.id || "";
+    document.getElementById("employeeName").value = employee?.name || "";
+    document.getElementById("employeePhone").value = employee?.phone || "";
+    document.getElementById("employeeRole").value = employee?.role || "washer";
+    document.getElementById("employeeZone").value = employee?.zone || "";
+    document.getElementById("employeeShift").value = employee?.shift || "morning";
+    document.getElementById("employeeEnabled").checked = employee?.active ?? true;
+    openModal("employeeModal");
+    setTimeout(() => document.getElementById("employeeName").focus(), 80);
+  }
+
+  function confirmAction(title, message, buttonLabel, callback) {
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmMessage").textContent = message;
+    document.getElementById("confirmYes").textContent = buttonLabel;
+    confirmCallback = callback;
+    openModal("confirmModal");
+  }
+
+  function updateBookingStatus(id, status) {
+    const booking = bookingById(id);
+    if (!booking) return;
+    booking.status = status;
+    booking.updatedAt = new Date().toISOString();
+    writeStore(STORAGE.bookings, bookings);
+    renderAll();
+    showToast(`تم تحديث الحجز ${id} إلى ${statusLabels[status]}`);
+  }
+
+  function nextBookingId() {
+    return `AY-${Date.now().toString().slice(-6)}`;
+  }
+
+  function reportData() {
+    const source = getReportBookings(), paid = source.filter(isPaidBooking);
+    const revenue = paid.reduce((sum, b) => sum + Number(b.total || 0), 0);
+    const cancelled = source.filter(b => b.status === "cancelled");
+    const group = (items, label, amount) => {
+      const map = new Map();
+      items.forEach(b => {
+        const name = label(b), row = map.get(name) || { name, count: 0, amount: 0 };
+        row.count++; row.amount += amount ? amount(b) : 0; map.set(name, row);
+      });
+      return [...map.values()];
+    };
+    return {
+      source, paid, revenue, cancelled,
+      payments: group(paid, b => paymentLabels[b.payment] || "غير محدد", b => Number(b.total || 0)),
+      services: group(source, b => b.serviceName || "خدمة سابقة"),
+      vehicles: group(source, b => b.vehicle || "غير محدد"),
+      employees: employees.map(e => {
+        const jobs = paid.filter(b => b.employeeId === e.id);
+        return { name: e.name, count: jobs.length, amount: jobs.reduce((n,b) => n + Number(b.total || 0), 0) };
+      }).sort((a,b) => b.count - a.count)
+    };
+  }
+  function xmlEscape(v) { return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;"); }
+  function concatBytes(parts) {
+    const out = new Uint8Array(parts.reduce((n,p) => n+p.length,0)); let at=0;
+    parts.forEach(p => { out.set(p,at); at += p.length; }); return out;
+  }
+  function zipStored(files) {
+    const enc = new TextEncoder(), locals=[], centrals=[]; let offset=0;
+    const crc32 = bytes => { let c=-1; for(const b of bytes){ c^=b; for(let i=0;i<8;i++) c=(c>>>1)^(c&1?0xEDB88320:0); } return (c^-1)>>>0; };
+    files.forEach(([path,text]) => {
+      const name=enc.encode(path), data=enc.encode(text), crc=crc32(data);
+      const l=new Uint8Array(30+name.length), d=new DataView(l.buffer);
+      d.setUint32(0,0x04034B50,true); d.setUint16(4,20,true); d.setUint16(6,0x0800,true); d.setUint16(8,0,true);
+      d.setUint16(10,0,true); d.setUint16(12,0x21,true); d.setUint32(14,crc,true); d.setUint32(18,data.length,true);
+      d.setUint32(22,data.length,true); d.setUint16(26,name.length,true); d.setUint16(28,0,true); l.set(name,30); locals.push(l,data);
+      const c=new Uint8Array(46+name.length), v=new DataView(c.buffer);
+      v.setUint32(0,0x02014B50,true); v.setUint16(4,20,true); v.setUint16(6,20,true); v.setUint16(8,0x0800,true);
+      v.setUint16(10,0,true); v.setUint16(12,0,true); v.setUint16(14,0x21,true); v.setUint32(16,crc,true);
+      v.setUint32(20,data.length,true); v.setUint32(24,data.length,true); v.setUint16(28,name.length,true);
+      v.setUint16(30,0,true); v.setUint16(32,0,true); v.setUint16(34,0,true); v.setUint32(38,0,true);
+      v.setUint32(42,offset,true); c.set(name,46); centrals.push(c); offset += l.length+data.length;
+    });
+    const central=concatBytes(centrals), end=new Uint8Array(22), e=new DataView(end.buffer);
+    e.setUint32(0,0x06054B50,true); e.setUint16(4,0,true); e.setUint16(6,0,true); e.setUint16(8,files.length,true);
+    e.setUint16(10,files.length,true); e.setUint32(12,central.length,true); e.setUint32(16,offset,true); e.setUint16(20,0,true);
+    return concatBytes([...locals,central,end]);
+  }
+  function reportRows() {
+    const d=reportData(), from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
+    return { d, rows: [
+      ["Alo Yellow","تقرير الحجوزات","من "+from,"إلى "+to],[],["المؤشر","القيمة"],
+      ["إجمالي الحجوزات",d.source.length],["الإيرادات المدفوعة (ج.م)",d.revenue],["الحجوزات الملغاة",d.cancelled.length],
+      ["عدد المدفوعات المسجلة",d.paid.length],[],["طرق الدفع","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],
+      ...d.payments.map(x=>[x.name,x.count,x.amount]),[],["الخدمات","عدد الحجوزات"],...d.services.map(x=>[x.name,x.count]),
+      [],["فئات السيارات","عدد الحجوزات"],...d.vehicles.map(x=>[x.name,x.count]),[],
+      ["أداء الموظفين","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],...d.employees.map(x=>[x.name,x.count,x.amount])
+    ]};
+  }
+  function downloadBlob(blob,name) {
+    const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function exportReportXlsx() {
+    const result=reportRows(), rows=result.rows;
+    const colName=n=>{let out="";while(n){const r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26);}return out;};
+    const sheetRows=rows.map((row,ri)=>"<row r=\""+(ri+1)+"\">"+row.map((val,ci)=>{
+      const ref=colName(ci+1)+(ri+1);
+      return typeof val==="number" ? "<c r=\""+ref+"\"><v>"+val+"</v></c>" : "<c r=\""+ref+"\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"+xmlEscape(val)+"</t></is></c>";
+    }).join("")+"</row>").join("");
+    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetData>'+sheetRows+'</sheetData></worksheet>';
+    const files=[
+      ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="تقرير" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ["xl/worksheets/sheet1.xml",sheet]
+    ];
+    downloadBlob(new Blob([zipStored(files)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"alo-yellow-report-"+localDate()+".xlsx");
+    showToast("تم تصدير ملف Excel");
+  }
+  function printableDocument(title, contents, shareText) {
+    const popup=window.open("","_blank");
+    if(!popup){showToast("اسمح بالنوافذ المنبثقة لفتح المستند");return;}
+    popup.document.open();
+    popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+'</title><style>'+
+      '*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#172b35;margin:0;padding:28px;background:#fff;direction:rtl}h1,h2{margin:0 0 16px;color:#082b3b}h1{font-size:24px}.brand{border-bottom:3px solid #e2ad00;padding-bottom:14px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:14px 0 22px}th,td{border:1px solid #d8e1e4;padding:9px;text-align:right;vertical-align:top}th{background:#f3f6f7}.actions{display:flex;gap:10px;margin:0 auto 24px;max-width:780px}.actions button{padding:11px 17px;border:0;border-radius:8px;background:#e2ad00;font-weight:bold;cursor:pointer}.paper{max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#725600}.muted{color:#627680}@media print{body{padding:0}.actions{display:none}.paper{max-width:none}tr{break-inside:avoid}}'+
+      '</style></head><body><div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">مشاركة التفاصيل</button></div><main class="paper">'+contents+'</main><script>'+
+      'document.getElementById("shareButton").addEventListener("click",async(event)=>{const b=event.currentTarget,text=b.dataset.share,title=b.dataset.title;try{if(navigator.share)await navigator.share({title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("تم نسخ تفاصيل المستند")}}catch(e){}});</scr'+'ipt></body></html>');
+    popup.document.close();
+  }
+  function openInvoice(id) {
+    const b=bookingById(id); if(!b)return;
+    const amount=Number(b.total)||0, number="AY-INV-"+b.id;
+    const rows=[["رقم الحجز",b.id],["العميل",b.customer],["الهاتف",b.phone],["لوحة السيارة",b.plate],
+      ["فئة السيارة",b.vehicle],["الخدمة",b.pricingSnapshot?.serviceName||b.serviceName],
+      ["موعد الحجز",formatDate(b.date)+" - "+b.time],["طريقة الدفع",paymentLabels[b.payment]||"غير محدد"],
+      ["حالة الدفع",paymentStatusLabels[b.paymentStatus]||paymentStatusLabels.unknown]];
+    const contents='<header class="brand"><h1>Alo Yellow</h1><div>فاتورة حجز</div></header><h2>فاتورة رقم '+escapeHtml(number)+'</h2><table><tbody>'+
+      rows.map(r=>"<tr><th>"+escapeHtml(r[0])+"</th><td>"+escapeHtml(r[1])+"</td></tr>").join("")+
+      '</tbody></table><p class="amount">الإجمالي: '+amount+' ج.م</p><p class="muted">حالة الحجز: '+escapeHtml(statusLabels[b.status]||"محجوز")+'</p>';
+    printableDocument("فاتورة "+number,contents,"Alo Yellow - فاتورة "+number+"\nالعميل: "+b.customer+"\nالإجمالي: "+amount+" ج.م");
+  }
+  function exportReportPdf() {
+    const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
+    const rows=result.rows.map((row,i)=>"<tr>"+row.map(v=>i===0?"<th>"+escapeHtml(v)+"</th>":"<td>"+escapeHtml(v)+"</td>").join("")+"</tr>").join("");
+    const contents='<header class="brand"><h1>Alo Yellow</h1><div>تقرير الحجوزات من '+escapeHtml(from)+' إلى '+escapeHtml(to)+'</div></header><table><tbody>'+rows+'</tbody></table>';
+    printableDocument("تقرير Alo Yellow",contents,"تقرير Alo Yellow: "+d.source.length+" حجز، الإيرادات المدفوعة "+d.revenue+" جنيه، الملغاة "+d.cancelled.length);
+  }
+
+  function bindEvents() {
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const error = document.getElementById("loginError");
+      error.textContent = "";
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        if (!response.ok) {
+          error.textContent = response.status === 401 ? "اسم المستخدم أو كلمة المرور غير صحيحة." : "تعذر الاتصال بالخادم.";
+          return;
+        }
+        const result = await response.json();
+        setSession({ ...result.user, token: result.token });
+        try { await loadRemoteState(true); }
+        catch {
+          setSession(null);
+          error.textContent = "تم التحقق من الدخول، لكن قاعدة البيانات غير جاهزة. راجع إعدادات الخادم.";
+          return;
+        }
+        activeView = "dashboard";
+        applySession();
+        renderAll();
+        showToast("مرحباً " + result.user.name);
+      } catch {
+        error.textContent = "تعذر الاتصال بالخادم. افتح التطبيق من رابط الاستضافة.";
+      } finally {
+        document.getElementById("loginPassword").value = "";
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      setSession(null);
+      applySession();
+    });
+
+    document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.view)));
+    document.querySelectorAll("[data-go-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.goView)));
+    document.querySelectorAll("[data-open-booking]").forEach(button => button.addEventListener("click", () => openBookingForm()));
+    document.getElementById("mobileMenu").addEventListener("click", () => document.getElementById("appShell").classList.toggle("menu-open"));
+
+    document.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", () => closeModal(button.dataset.closeModal)));
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => {
+      if (event.target === backdrop && backdrop.id !== "confirmModal") closeModal(backdrop.id);
+    }));
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      ["bookingModal", "employeeModal"].forEach(id => { if (!document.getElementById(id).hidden) closeModal(id); });
+    });
+
+    document.getElementById("serviceType").addEventListener("change", calculateBookingTotal);
+    document.getElementById("pricingTableHead").addEventListener("change", event => {
+      const input = event.target;
+      if (!input.matches("[data-category-name]") || !input.value.trim()) return;
+      const category = categoryById(input.dataset.categoryName);
+      if (!category) return;
+      category.name = input.value.trim();
+      savePricing(); renderPricing(); populateBookingOptions();
+    });
+    document.getElementById("pricingTableHead").addEventListener("click", event => {
+      const button = event.target.closest("[data-remove-category]");
+      if (!button || categories.length < 2 || !window.confirm("حذف فئة السيارة وأسعارها من الخيارات الجديدة؟ الحجوزات السابقة محفوظة.")) return;
+      const id = button.dataset.removeCategory;
+      pricing.categories = categories.filter(category => category.id !== id);
+      categories = pricing.categories;
+      Object.values(pricing.prices).forEach(prices => { delete prices[id]; });
+      savePricing(); renderPricing(); populateBookingOptions();
+    });
+    document.getElementById("pricingTableBody").addEventListener("change", event => {
+      const input = event.target;
+      if (input.matches("[data-price-service]")) {
+        const serviceId = input.dataset.priceService, categoryId = input.dataset.priceCategory;
+        pricing.prices[serviceId] ||= {};
+        pricing.prices[serviceId][categoryId] = input.value.trim() === "" ? null : Math.max(0, Number(input.value));
+      } else if (input.matches("[data-service-name]")) {
+        const service = serviceById(input.dataset.serviceName);
+        if (service && input.value.trim()) service.name = input.value.trim();
+      }
+      savePricing();
+      renderPricing();
+      populateBookingOptions();
+      calculateBookingTotal();
+      renderReports();
+    });
+    document.getElementById("pricingTableBody").addEventListener("click", event => {
+      const button = event.target.closest("[data-remove-service]");
+      if (!button) return;
+      const id = button.dataset.removeService;
+      if (services.length < 2 || !window.confirm("حذف هذه الخدمة من قائمة الأسعار؟ الحجوزات السابقة محفوظة.")) return;
+      pricing.services = services.filter(service => service.id !== id);
+      delete pricing.prices[id];
+      services = pricing.services;
+      savePricing(); renderPricing(); populateBookingOptions(); renderReports();
+    });
+    document.getElementById("addServiceButton").addEventListener("click", () => {
+      const name = window.prompt("اسم الخدمة الجديدة:");
+      if (!name?.trim()) return;
+      const id = normalizedId(name);
+      if (services.some(service => service.id === id)) { showToast("هذه الخدمة موجودة بالفعل"); return; }
+      pricing.services.push({ id, name: name.trim() });
+      pricing.prices[id] = Object.fromEntries(categories.map(category => [category.id, null]));
+      services = pricing.services; savePricing(); renderPricing(); populateBookingOptions();
+    });
+    document.getElementById("addVehicleButton").addEventListener("click", () => {
+      const name = window.prompt("اسم فئة السيارة:");
+      if (!name?.trim()) return;
+      const id = normalizedId(name);
+      if (categories.some(category => category.id === id)) { showToast("هذه الفئة موجودة بالفعل"); return; }
+      pricing.categories.push({ id, name: name.trim() });
+      services.forEach(service => { pricing.prices[service.id] ||= {}; pricing.prices[service.id][id] = null; });
+      categories = pricing.categories; savePricing(); renderPricing(); populateBookingOptions();
+    });
+    document.getElementById("vehicleType").addEventListener("change", calculateBookingTotal);
+    document.getElementById("bookingForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const phone = document.getElementById("customerPhone").value.replace(/\D/g, "");
+      if (!/^01[0125]\d{8}$/.test(phone)) {
+        showToast("اكتب رقم موبايل مصري صحيح");
+        document.getElementById("customerPhone").focus();
+        return;
+      }
+      const existingId = document.getElementById("bookingId").value;
+      const existing = existingId ? bookingById(existingId) : null;
+      const service = serviceById(document.getElementById("serviceType").value);
+      const categoryId = document.getElementById("vehicleType").value;
+      const unitPrice = configuredPrice(service.id, categoryId);
+      if (!existing && unitPrice === null) {
+        showToast("لم يُحدد سعر هذه الخدمة لفئة السيارة المختارة");
+        switchView("pricing");
+        return;
+      }
+      const record = existing || { id: nextBookingId(), status: "booked", paymentStatus: "paid", createdAt: new Date().toISOString() };
+      const originalTotal = Number(existing?.total);
+      Object.assign(record, {
+        customer: document.getElementById("customerName").value.trim(),
+        phone,
+        plate: document.getElementById("vehiclePlate").value.trim(),
+        vehicle: categoryById(categoryId)?.name || categoryId,
+        vehicleCategoryId: categoryId,
+        serviceId: service.id,
+        serviceName: service.name,
+        date: document.getElementById("bookingDate").value,
+        time: document.getElementById("bookingTime").value,
+        employeeId: document.getElementById("assignedEmployee").value,
+        payment: document.getElementById("paymentMethod").value,
+        total: existing ? (Number.isFinite(originalTotal) ? originalTotal : 0) : unitPrice,
+        pricingSnapshot: existing?.pricingSnapshot || {
+          serviceId: existing?.serviceId || service.id,
+          serviceName: existing?.serviceName || service.name,
+          vehicleCategoryId: existing?.vehicleCategoryId || categoryIdFor(existing?.vehicle) || categoryId,
+          vehicleName: existing?.vehicle || categoryById(categoryId)?.name || categoryId,
+          unitPrice: existing ? (Number.isFinite(originalTotal) ? originalTotal : 0) : unitPrice,
+          capturedAt: existing?.createdAt || new Date().toISOString()
+        },
+        notes: document.getElementById("bookingNotes").value.trim(),
+        updatedAt: new Date().toISOString()
+      });
+      if (!record.customer || !record.plate || !record.date || !record.time) {
+        showToast("أكمل بيانات الحجز المطلوبة");
+        return;
+      }
+      if (!existing) bookings.unshift(record);
+      writeStore(STORAGE.bookings, bookings);
+      closeModal("bookingModal");
+      renderAll();
+      switchView("bookings");
+      showToast(existing ? `تم تعديل الحجز ${record.id}` : `تم إنشاء الحجز ${record.id}`);
+    });
+
+    document.getElementById("bookingsTableBody").addEventListener("click", event => {
+      const button = event.target.closest("[data-booking-action]");
+      const row = event.target.closest("[data-booking-id]");
+      if (!button || !row) return;
+      const id = row.dataset.bookingId;
+      const action = button.dataset.bookingAction;
+      if (action === "edit") openBookingForm(id);
+      if (action === "invoice") openInvoice(id);
+      if (action === "cancel") confirmAction("إلغاء الحجز", `سيتم إلغاء الحجز ${id} مع الاحتفاظ به في التقارير.`, "إلغاء الحجز", () => updateBookingStatus(id, "cancelled"));
+    });
+
+    ["bookingSearch", "bookingStatusFilter", "bookingDateFilter"].forEach(id => document.getElementById(id).addEventListener(id === "bookingSearch" ? "input" : "change", renderBookings));
+    document.getElementById("clearBookingFilters").addEventListener("click", () => {
+      document.getElementById("bookingSearch").value = "";
+      document.getElementById("bookingStatusFilter").value = "all";
+      document.getElementById("bookingDateFilter").value = "";
+      renderBookings();
+    });
+
+    document.getElementById("addEmployeeButton").addEventListener("click", () => openEmployeeForm());
+    document.getElementById("employeeForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const phone = document.getElementById("employeePhone").value.replace(/\D/g, "");
+      if (!/^01[0125]\d{8}$/.test(phone)) {
+        showToast("اكتب رقم موبايل مصري صحيح للموظف");
+        return;
+      }
+      const id = document.getElementById("editEmployeeId").value;
+      const existing = id ? employeeById(id) : null;
+      const record = existing || { id: `EMP-${Date.now().toString().slice(-6)}` };
+      Object.assign(record, {
+        name: document.getElementById("employeeName").value.trim(),
+        phone,
+        role: document.getElementById("employeeRole").value,
+        zone: document.getElementById("employeeZone").value.trim(),
+        shift: document.getElementById("employeeShift").value,
+        active: document.getElementById("employeeEnabled").checked
+      });
+      if (!record.name || !record.zone) { showToast("أكمل اسم الموظف ومنطقة العمل"); return; }
+      if (!existing) employees.unshift(record);
+      writeStore(STORAGE.employees, employees);
+      closeModal("employeeModal");
+      renderAll();
+      showToast(existing ? "تم تحديث الموظف" : "تمت إضافة الموظف");
+    });
+
+    document.getElementById("employeeGrid").addEventListener("click", event => {
+      const button = event.target.closest("[data-employee-action]");
+      const card = event.target.closest("[data-employee-id]");
+      if (!button || !card) return;
+      const employee = employeeById(card.dataset.employeeId);
+      if (!employee) return;
+      if (button.dataset.employeeAction === "edit") openEmployeeForm(employee.id);
+      if (button.dataset.employeeAction === "toggle") {
+        const next = !employee.active;
+        confirmAction(next ? "تفعيل الموظف" : "إيقاف الموظف", `${next ? "تفعيل" : "إيقاف"} حساب ${employee.name} للتعيين؟`, next ? "تفعيل" : "إيقاف", () => {
+          employee.active = next;
+          writeStore(STORAGE.employees, employees);
+          renderAll();
+          showToast(`تم ${next ? "تفعيل" : "إيقاف"} الموظف`);
+        });
+      }
+    });
+    document.getElementById("employeeSearch").addEventListener("input", renderEmployees);
+    document.getElementById("employeeStateFilter").addEventListener("change", renderEmployees);
+
+    document.getElementById("applyReport").addEventListener("click", renderReports);
+    document.getElementById("exportReportXlsx").addEventListener("click", exportReportXlsx);
+    document.getElementById("exportReportPdf").addEventListener("click", exportReportPdf);
+    document.getElementById("confirmNo").addEventListener("click", () => { confirmCallback = null; closeModal("confirmModal"); });
+    document.getElementById("confirmYes").addEventListener("click", () => {
+      const callback = confirmCallback;
+      confirmCallback = null;
+      closeModal("confirmModal");
+      callback?.();
+    });
+
+    window.addEventListener("storage", event => {
+      if (event.key === STORAGE.bookings) bookings = readStore(STORAGE.bookings, createSeedBookings());
+      if (event.key === STORAGE.employees) employees = readStore(STORAGE.employees, defaultEmployees);
+      renderAll();
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("reportFrom").value = localDate(-30);
+    document.getElementById("reportTo").value = localDate();
+    updateClock();
+    bindEvents();
+    applySession();
+    if (session?.token) loadRemoteState().then(renderAll).catch(() => {
+      setSession(null);
+      applySession();
+      showToast("تعذر الاتصال بالخادم، سجّل الدخول مجدداً عند عودة الاتصال.");
+    });
+  });
+})();

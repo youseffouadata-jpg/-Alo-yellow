@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="نظام Alo yellow الإداري لإدارة الحجوزات والموظفين والتقارير">
+  <title>Alo yellow | النظام الإداري</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <section class="login-view" id="loginView">
+    <div class="login-decoration decoration-one"></div>
+    <div class="login-decoration decoration-two"></div>
+    <article class="login-card">
+      <div class="login-brand">
+        <span class="brand-mark">A</span>
+        <div><strong>Alo yellow</strong><small>نظام إدارة الشركة</small></div>
+      </div>
+      <div class="login-copy">
+        <span class="eyebrow">منطقة الفريق</span>
+        <h1>أهلاً بك من جديد</h1>
+        <p>سجّل الدخول لإدارة الحجوزات والموظفين والتقارير اليومية.</p>
+      </div>
+      <form id="loginForm" class="login-form">
+        <label><span>اسم المستخدم</span><input id="loginUsername" type="text" autocomplete="username" required placeholder="اسم المستخدم"></label>
+        <label><span>كلمة المرور</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+        <p class="form-error" id="loginError" role="alert"></p>
+        <button class="primary-button wide" type="submit">دخول النظام</button>
+      </form>
+      <p class="security-note">يتم التحقق من بيانات الدخول على الخادم، وتُحفظ بيانات التشغيل في قاعدة البيانات.</p>
+    </article>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">A</span>
+        <div><strong>Alo yellow</strong><small>لوحة التشغيل</small></div>
+      </div>
+
+      <nav class="main-nav" aria-label="أقسام النظام">
+        <button class="active" type="button" data-view="dashboard"><span class="nav-icon">▦</span><span>الرئيسية</span></button>
+        <button type="button" data-view="bookings"><span class="nav-icon">▤</span><span>الحجوزات</span></button>
+        <button type="button" data-view="employees" data-admin-only><span class="nav-icon">♟</span><span>الموظفون</span></button>
+        <button type="button" data-view="reports" data-admin-only><span class="nav-icon">◫</span><span>التقارير</span></button>
+        <button type="button" data-view="pricing" data-admin-only><span class="nav-icon">ج.م</span><span>الأسعار والخدمات</span></button>
+      </nav>
+
+      <div class="sidebar-link-box">
+        <span>واجهة العملاء</span>
+        <a href="../alo-yellow-platform.html" target="_blank" rel="noopener">فتح الموقع</a>
+      </div>
+
+      <div class="sidebar-user">
+        <span class="user-avatar" id="userAvatar">م</span>
+        <div><strong id="sessionName">مدير النظام</strong><small id="sessionRole">مدير</small></div>
+        <button id="logoutButton" type="button" aria-label="تسجيل الخروج">خروج</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="فتح القائمة">☰</button>
+          <div><h1 id="pageTitle">الرئيسية</h1><p id="pageSubtitle">ملخص الحجوزات والتحصيل اليوم</p></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="local-badge">حفظ سحابي</span>
+          <time id="currentDate"></time>
+          <button class="primary-button" type="button" data-open-booking>+ حجز جديد</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" data-view-panel="dashboard">
+          <article class="welcome-card">
+            <div><span class="eyebrow">مركز التشغيل</span><h2>صباح الشغل المنظم 👋</h2><p>تابع حركة الحجوزات والتحصيل والفريق من مكان واحد.</p></div>
+            <button class="light-button" type="button" data-open-booking>إضافة حجز سريع</button>
+          </article>
+
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-symbol yellow">▤</span><div><small>حجوزات اليوم</small><strong id="dashToday">0</strong><span id="dashTodayHint">لا توجد حجوزات</span></div></article>
+            
+            <article class="stat-card"><span class="stat-symbol green">ج</span><div><small>تحصيل اليوم</small><strong id="dashRevenue">0 ج.م</strong><span>من الحجوزات المدفوعة</span></div></article>
+            <article class="stat-card"><span class="stat-symbol blue">♟</span><div><small>الموظفون النشطون</small><strong id="dashEmployees">0</strong><span id="dashEmployeesHint">متاحون للتعيين</span></div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel-card span-two">
+              <div class="panel-head"><div><h3>حجوزات اليوم</h3><p>آخر الحجوزات وحالتها الحالية.</p></div><button class="text-button" type="button" data-go-view="bookings">عرض الكل</button></div>
+              <div class="compact-table" id="dashboardBookings"></div>
+            </article>
+            <article class="panel-card">
+              <div class="panel-head"><div><h3>حالة الفريق</h3><p>المهام النشطة الآن.</p></div><button class="text-button" type="button" data-go-view="employees" data-admin-only>الإدارة</button></div>
+              <div class="team-summary" id="dashboardTeam"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" data-view-panel="bookings" hidden>
+          <div class="section-head">
+            <div><h2>الحجوزات</h2><p>إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها.</p></div>
+            <button class="primary-button" type="button" data-open-booking>+ إضافة حجز</button>
+          </div>
+
+          <div class="filter-bar">
+            <input id="bookingSearch" type="search" placeholder="ابحث بالعميل أو الهاتف أو رقم الحجز أو اللوحة">
+            <select id="bookingStatusFilter" aria-label="حالة الحجز">
+              <option value="all">كل الحالات</option>
+              <option value="booked">محجوز</option>
+              <option value="cancelled">ملغي</option>
+            </select>
+            <input id="bookingDateFilter" type="date" aria-label="تاريخ الحجز">
+            <button class="ghost-button" id="clearBookingFilters" type="button">مسح الفلاتر</button>
+          </div>
+
+          <article class="table-card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>رقم الحجز</th><th>العميل</th><th>الخدمة والسيارة</th><th>الموعد</th><th>الموظف</th><th>الإجمالي</th><th>طريقة الدفع</th><th>الدفع</th><th>حالة الحجز</th><th>الإجراءات</th></tr></thead>
+                <tbody id="bookingsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="bookingsCount">0 حجز</span><span>البيانات محفوظة في هذا المتصفح</span></div>
+          </article>
+        </section>
+
+        <section class="view" data-view-panel="employees" hidden data-admin-only>
+          <div class="section-head">
+            <div><h2>الموظفون</h2><p>إدارة بيانات الفريق وحالة العمل والمهام المسندة.</p></div>
+            <button class="primary-button" id="addEmployeeButton" type="button">+ إضافة موظف</button>
+          </div>
+
+          <div class="stats-grid compact-stats">
+            <article class="stat-card"><span class="stat-symbol yellow">♟</span><div><small>إجمالي الفريق</small><strong id="employeeTotal">0</strong><span>كل الموظفين</span></div></article>
+            <article class="stat-card"><span class="stat-symbol green">✓</span><div><small>نشطون</small><strong id="employeeActive">0</strong><span>متاحون للعمل</span></div></article>
+            <article class="stat-card"><span class="stat-symbol orange">●</span><div><small>في مهمة</small><strong id="employeeBusy">0</strong><span>لديهم حجوزات نشطة</span></div></article>
+            <article class="stat-card"><span class="stat-symbol blue">★</span><div><small>الأعلى إنجازاً</small><strong id="employeeTop">—</strong><span>حسب الحجوزات المسجلة</span></div></article>
+          </div>
+
+          <div class="filter-bar employee-filter-bar">
+            <input id="employeeSearch" type="search" placeholder="ابحث بالاسم أو الهاتف أو المنطقة">
+            <select id="employeeStateFilter" aria-label="حالة الموظف"><option value="all">كل الموظفين</option><option value="active">نشط</option><option value="inactive">موقوف</option></select>
+          </div>
+          <div class="employee-grid" id="employeeGrid"></div>
+        </section>
+
+        <section class="view" data-view-panel="reports" hidden data-admin-only>
+          <div class="section-head">
+            <div><h2>التقارير</h2><p>ملخص مالي وتشغيلي للفترة المحددة.</p></div>
+            <div class="export-actions"><button class="primary-button" id="exportReportXlsx" type="button">تصدير Excel</button><button class="ghost-button" id="exportReportPdf" type="button">تصدير PDF</button></div>
+          </div>
+
+          <div class="report-filter">
+            <label><span>من تاريخ</span><input id="reportFrom" type="date"></label>
+            <label><span>إلى تاريخ</span><input id="reportTo" type="date"></label>
+            <button class="dark-button" id="applyReport" type="button">عرض التقرير</button>
+          </div>
+
+          <div class="stats-grid report-stats">
+            <article class="stat-card"><span class="stat-symbol yellow">▤</span><div><small>إجمالي الحجوزات</small><strong id="reportBookings">0</strong><span>خلال الفترة</span></div></article>
+            <article class="stat-card"><span class="stat-symbol green">ج</span><div><small>الإيرادات</small><strong id="reportRevenue">0 ج.م</strong><span>حجوزات مدفوعة</span></div></article>
+            <article class="stat-card"><span class="stat-symbol blue">%</span><div><small>نسبة الحجوزات المدفوعة</small><strong id="reportCompletion">0%</strong><span>من إجمالي الحجوزات</span></div></article>
+            <article class="stat-card"><span class="stat-symbol red">×</span><div><small>الإلغاءات</small><strong id="reportCancelled">0</strong><span>حجز ملغي</span></div></article>
+          </div>
+
+          <div class="report-grid">
+            <article class="panel-card"><div class="panel-head"><div><h3>الخدمات</h3><p>توزيع الحجوزات حسب الخدمة.</p></div></div><div class="bar-report" id="serviceReport"></div></article>
+            <article class="panel-card"><div class="panel-head"><div><h3>أداء الموظفين</h3><p>عدد الحجوزات وقيمة المبالغ المدفوعة.</p></div></div><div class="performance-list" id="employeeReport"></div></article>
+            <article class="panel-card"><div class="panel-head"><div><h3>طرق الدفع</h3><p>عدد الحجوزات والمبالغ المدفوعة لكل طريقة.</p></div></div><div class="performance-list" id="paymentReport"></div></article>
+            <article class="panel-card"><div class="panel-head"><div><h3>فئات السيارات</h3><p>عدد الحجوزات حسب الفئة.</p></div></div><div class="bar-report" id="vehicleReport"></div></article>
+          </div>
+        </section>
+
+        <section class="view" data-view-panel="pricing" hidden data-admin-only>
+          <div class="section-head"><div><h2>إعداد الأسعار والخدمات</h2><p>تُستخدم الأسعار الجديدة للحجوزات الجديدة فقط. تبقى أسعار الحجوزات السابقة محفوظة.</p></div><button class="primary-button" id="addServiceButton" type="button">إضافة خدمة</button></div>
+          <div class="filter-bar pricing-toolbar"><button class="ghost-button" id="addVehicleButton" type="button">إضافة فئة سيارة</button><span class="pricing-hint">الخانة الفارغة تعني أن السعر لم يُعتمد بعد.</span></div>
+          <div class="table-card"><div class="table-wrap"><table class="pricing-table"><thead id="pricingTableHead"></thead><tbody id="pricingTableBody"></tbody></table></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="bookingModal" hidden>
+    <section class="modal-card wide-modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+      <div class="modal-head"><div><span class="eyebrow">نقطة الحجز</span><h2 id="bookingModalTitle">إضافة حجز جديد</h2></div><button class="modal-close" type="button" data-close-modal="bookingModal" aria-label="إغلاق">×</button></div>
+      <form id="bookingForm">
+        <input id="bookingId" type="hidden">
+        <div class="form-section"><h3>بيانات العميل</h3><div class="form-grid three">
+          <label><span>اسم العميل</span><input id="customerName" type="text" required placeholder="محمد أحمد"></label>
+          <label><span>رقم الموبايل</span><input id="customerPhone" type="tel" required placeholder="01xxxxxxxxx"></label>
+          <label><span>رقم لوحة السيارة</span><input id="vehiclePlate" type="text" required placeholder="أ ب ج ١٢٣٤"></label>
+          
+          <label><span>نوع السيارة</span><select id="vehicleType"><option value="سيدان">سيدان</option><option value="دفع رباعي">دفع رباعي</option><option value="كبيرة">كبيرة</option></select></label>
+        </div></div>
+        <div class="form-section"><h3>تفاصيل الحجز</h3><div class="form-grid three">
+          <label><span>الخدمة</span><select id="serviceType"></select></label>
+          <label><span>التاريخ</span><input id="bookingDate" type="date" required></label>
+          <label><span>الوقت</span><input id="bookingTime" type="time" required></label>
+          <label><span>الموظف المسؤول</span><select id="assignedEmployee"></select></label>
+          <label><span>طريقة الدفع</span><select id="paymentMethod"><option value="cash">نقداً</option><option value="card">بطاقة بنكية</option><option value="wallet">محفظة إلكترونية</option><option value="instapay">InstaPay</option></select></label>
+          <label><span>الإجمالي المحسوب</span><div class="money-input"><input id="bookingTotal" type="number" min="0" required readonly><b>ج.م</b></div></label>
+          <label class="full"><span>ملاحظات</span><textarea id="bookingNotes" placeholder="أي تعليمات إضافية للحجز"></textarea></label>
+        </div></div>
+        <div class="modal-actions"><button class="ghost-button" type="button" data-close-modal="bookingModal">إلغاء</button><button class="primary-button" type="submit">حفظ الحجز</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="employeeModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="employeeModalTitle">
+      <div class="modal-head"><div><span class="eyebrow">فريق العمل</span><h2 id="employeeModalTitle">إضافة موظف</h2></div><button class="modal-close" type="button" data-close-modal="employeeModal" aria-label="إغلاق">×</button></div>
+      <form id="employeeForm">
+        <input id="editEmployeeId" type="hidden">
+        <div class="form-grid two">
+          <label><span>الاسم الكامل</span><input id="employeeName" type="text" required></label>
+          <label><span>رقم الموبايل</span><input id="employeePhone" type="tel" required placeholder="01xxxxxxxxx"></label>
+          <label><span>الوظيفة</span><select id="employeeRole"><option value="washer">مختص غسيل</option><option value="cashier">كاشير / حجوزات</option><option value="supervisor">مشرف تشغيل</option></select></label>
+          <label><span>منطقة العمل</span><input id="employeeZone" type="text" required></label>
+          <label><span>الوردية</span><select id="employeeShift"><option value="morning">صباحية 8ص–4م</option><option value="evening">مسائية 4م–12ص</option><option value="full">كاملة</option></select></label>
+          <label class="switch-label"><span>حالة الموظف</span><input id="employeeEnabled" type="checkbox" checked><b>نشط ومتاح للتعيين</b></label>
+        </div>
+        <div class="modal-actions"><button class="ghost-button" type="button" data-close-modal="employeeModal">إلغاء</button><button class="primary-button" type="submit">حفظ الموظف</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <section class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <span class="confirm-icon">!</span><h2 id="confirmTitle">تأكيد الإجراء</h2><p id="confirmMessage">هل تريد المتابعة؟</p>
+      <div class="modal-actions"><button class="ghost-button" id="confirmNo" type="button">رجوع</button><button class="danger-button" id="confirmYes" type="button">تأكيد</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
