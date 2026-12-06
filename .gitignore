@@ -1,0 +1,7 @@
+# Local credentials and deployment artifacts
+.env
+.env.*
+!.env.example
+.vercel/
+node_modules/
+.vercel
