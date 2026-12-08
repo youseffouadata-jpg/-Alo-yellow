@@ -9,12 +9,13 @@
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
   const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
-  const defaultSettings = { name: "Alo yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar", darkMode: false };
+  const defaultSettings = { name: "Allo Yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar", darkMode: false };
   let settings = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
       return {
         ...defaultSettings, ...saved,
+        name: /^alo\s*yellow$/i.test(saved.name || "") ? defaultSettings.name : (saved.name || defaultSettings.name),
         primary: saved.primary?.toLowerCase() === "#e2ad00" ? defaultSettings.primary : (saved.primary || defaultSettings.primary),
         accent: saved.accent || defaultSettings.accent,
         navy: saved.navy?.toLowerCase() === "#071f2f" ? defaultSettings.navy : (saved.navy || defaultSettings.navy)
@@ -729,7 +730,7 @@
       ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
       ["xl/worksheets/sheet1.xml",sheet]
     ];
-    downloadBlob(new Blob([zipStored(files)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"alo-yellow-report-"+localDate()+".xlsx");
+    downloadBlob(new Blob([zipStored(files)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"allo-yellow-report-"+localDate()+".xlsx");
     showToast("تم تصدير ملف Excel");
   }
   function printableDocument(title, contents, shareText, actionsHtml = "") {
