@@ -118,7 +118,7 @@
 
           <article class="table-card">
             <div class="table-wrap">
-              <table>
+              <table class="booking-table">
                 <thead><tr><th>رقم الحجز</th><th>العميل</th><th>الخدمة والسيارة</th><th>الموعد</th><th>الموظف</th><th>الإجمالي</th><th>طريقة الدفع</th><th>الدفع</th><th>حالة الحجز</th><th>الإجراءات</th></tr></thead>
                 <tbody id="bookingsTableBody"></tbody>
               </table>
@@ -207,7 +207,7 @@
         <input id="bookingId" type="hidden">
         <div class="form-section"><h3>بيانات العميل</h3><div class="form-grid three">
           <label><span>اسم العميل</span><input id="customerName" type="text" required placeholder="محمد أحمد"></label>
-          <label><span>رقم الموبايل</span><input id="customerPhone" type="tel" required placeholder="01xxxxxxxxx"></label>
+          <label><span>رقم الموبايل</span><input id="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required placeholder="01012345678 أو +20 10 1234 5678"></label>
           <label><span>رقم لوحة السيارة</span><input id="vehiclePlate" type="text" required placeholder="أ ب ج ١٢٣٤"></label>
           
           <label><span>نوع السيارة</span><select id="vehicleType"><option value="سيدان">سيدان</option><option value="دفع رباعي">دفع رباعي</option><option value="كبيرة">كبيرة</option></select></label>

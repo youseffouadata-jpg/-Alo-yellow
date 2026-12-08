@@ -356,6 +356,11 @@ tbody tr:hover { background: #fffdf5; }
 }
 
 @media (max-width: 620px) {
+  .topbar { flex-wrap: wrap; gap: 8px; }
+  .topbar-title { width: 100%; min-width: 0; }
+  .topbar-actions { width: 100%; justify-content: space-between; gap: 8px; }
+  .topbar-actions > button { min-height: 44px; flex: 1; }
+  .topbar-actions .primary-button { min-height: 44px; }
   .login-card { padding: 23px 19px; }
   .topbar { min-height: 76px; padding: 11px 12px; }
   .topbar h1 { font-size: 18px; }
@@ -372,6 +377,21 @@ tbody tr:hover { background: #fffdf5; }
   .form-section { padding: 13px; }
   .employee-info { grid-template-columns: 1fr; }
   .bar-row { grid-template-columns: 95px minmax(0,1fr) 34px; }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .booking-table { min-width: 0; }
+  .booking-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .booking-table tbody { display: grid; gap: 12px; padding: 12px; }
+  .booking-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 13px; }
+  .booking-table tbody td { min-width: 0; display: block; padding: 10px; border: 0; border-bottom: 1px solid #edf1f2; overflow-wrap: anywhere; }
+  .booking-table tbody td::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 800; }
+  .booking-table tbody td:first-child, .booking-table tbody td:last-child { grid-column: 1 / -1; }
+  .booking-table tbody td:last-child { border-bottom: 0; }
+  .booking-table .row-actions { min-width: 0; }
+  .booking-table .row-action { min-height: 40px; }
+  .modal-backdrop { place-items: start center; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .modal-card { width: 100%; max-height: calc(100dvh - 20px); border-radius: 16px; }
+  .modal-actions button { min-height: 44px; }
+  input, select, textarea { font-size: 16px; }
 }
 
 .pricing-toolbar { justify-content: space-between; }

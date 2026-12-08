@@ -275,6 +275,13 @@
     return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
   }
 
+  function normalizeCustomerPhone(value) {
+    const digits = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹";
+    const normalized = String(value || "").replace(/[٠-٩۰-۹]/g, digit => String(digits.indexOf(digit) % 10));
+    const compact = normalized.trim().replace(/[\s().-]/g, "");
+    return /^\+?\d{7,15}$/.test(compact) ? compact : "";
+  }
+
   function showToast(message) {
     const toast = document.getElementById("toast");
     toast.textContent = message;
@@ -415,17 +422,17 @@
     body.innerHTML = visible.map(booking => {
       const canCancel = booking.status !== "cancelled";
       return `<tr data-booking-id="${escapeHtml(booking.id)}">
-        <td><span class="booking-id">${escapeHtml(booking.id)}</span></td>
-        <td><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(booking.phone)}<br>${escapeHtml(booking.plate)}</span></td>
-        <td><span class="cell-main">${escapeHtml(booking.serviceName)}</span><span class="cell-sub">${escapeHtml(booking.vehicle)}</span></td>
-        <td><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(booking.time)}</span></td>
-        <td><span class="cell-main">${escapeHtml(employeeName(booking.employeeId))}</span></td>
-        <td><span class="cell-main">${Number(booking.total) || 0} ج.م</span></td>
-        <td>${escapeHtml(paymentLabels[booking.payment] || "غير محدد")}</td>
-        <td>${escapeHtml(paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown)}</td>
-        <td><span class="status-pill status-${booking.status}">${statusLabels[booking.status] || "محجوز"}</span></td>
-        <td><div class="row-actions">
-          <button class="row-action primary" type="button" data-booking-action="invoice">الفاتورة</button>
+        <td data-label="رقم الحجز"><span class="booking-id">${escapeHtml(booking.id)}</span></td>
+        <td data-label="العميل"><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(booking.phone)}<br>${escapeHtml(booking.plate)}</span></td>
+        <td data-label="الخدمة والسيارة"><span class="cell-main">${escapeHtml(booking.serviceName)}</span><span class="cell-sub">${escapeHtml(booking.vehicle)}</span></td>
+        <td data-label="الموعد"><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(booking.time)}</span></td>
+        <td data-label="الموظف"><span class="cell-main">${escapeHtml(employeeName(booking.employeeId))}</span></td>
+        <td data-label="الإجمالي"><span class="cell-main">${Number(booking.total) || 0} ج.م</span></td>
+        <td data-label="طريقة الدفع">${escapeHtml(paymentLabels[booking.payment] || "غير محدد")}</td>
+        <td data-label="الدفع">${escapeHtml(paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown)}</td>
+        <td data-label="حالة الحجز"><span class="status-pill status-${booking.status}">${statusLabels[booking.status] || "محجوز"}</span></td>
+        <td data-label="الإجراءات"><div class="row-actions">
+          <button class="row-action primary" type="button" data-booking-action="invoice">حفظ PDF</button>
           <button class="row-action" type="button" data-booking-action="edit">تعديل</button>
           ${canCancel ? '<button class="row-action danger" type="button" data-booking-action="cancel">إلغاء</button>' : ""}
         </div></td>
@@ -684,7 +691,7 @@
   }
   function downloadBlob(blob,name) {
     const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
   function exportReportXlsx() {
     const result=reportRows(), rows=result.rows;
@@ -714,17 +721,85 @@
       'document.getElementById("shareButton").addEventListener("click",async(event)=>{const b=event.currentTarget,text=b.dataset.share,title=b.dataset.title;try{if(navigator.share)await navigator.share({title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("تم نسخ تفاصيل المستند")}}catch(e){}});</scr'+'ipt></body></html>');
     popup.document.close();
   }
+  function buildInvoicePdf(booking) {
+    const width = 1240, height = 1754, canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height);
+    ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#082b3b";
+    ctx.font = "bold 48px Tahoma, Arial, sans-serif"; ctx.fillText(settings.name, 1160, 120);
+    ctx.font = "bold 34px Tahoma, Arial, sans-serif"; ctx.fillText("فاتورة حجز", 1160, 190);
+    ctx.font = "bold 28px Tahoma, Arial, sans-serif"; ctx.fillStyle = "#705600";
+    ctx.fillText("رقم الفاتورة: AY-INV-" + booking.id, 1160, 255);
+    ctx.strokeStyle = "#e2ad00"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(80, 290); ctx.lineTo(1160, 290); ctx.stroke();
+
+    const rows = [
+      ["رقم الحجز", booking.id], ["العميل", booking.customer], ["الهاتف", booking.phone],
+      ["لوحة السيارة", booking.plate], ["فئة السيارة", booking.vehicle],
+      ["الخدمة", booking.pricingSnapshot?.serviceName || booking.serviceName],
+      ["موعد الحجز", formatDate(booking.date) + " - " + booking.time],
+      ["طريقة الدفع", paymentLabels[booking.payment] || "غير محدد"],
+      ["حالة الدفع", paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown]
+    ];
+    const rowTop = 330, rowHeight = 112;
+    rows.forEach((row, index) => {
+      const y = rowTop + index * rowHeight;
+      if (index % 2 === 0) { ctx.fillStyle = "#f4f7f8"; ctx.fillRect(80, y, 1080, rowHeight); }
+      ctx.fillStyle = "#29444f"; ctx.font = "bold 27px Tahoma, Arial, sans-serif"; ctx.textAlign = "right"; ctx.direction = "rtl";
+      ctx.fillText(row[0], 1115, y + 66, 400);
+      ctx.fillStyle = "#132b37"; ctx.font = "27px Tahoma, Arial, sans-serif";
+      ctx.fillText(String(row[1] || "—"), 700, y + 66, 600);
+      ctx.strokeStyle = "#dfe7ea"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(80, y + rowHeight); ctx.lineTo(1160, y + rowHeight); ctx.stroke();
+    });
+    const totalY = rowTop + rows.length * rowHeight + 90;
+    ctx.textAlign = "right"; ctx.direction = "rtl"; ctx.fillStyle = "#725600";
+    ctx.font = "bold 42px Tahoma, Arial, sans-serif";
+    ctx.fillText("الإجمالي: " + (Number(booking.total) || 0) + " ج.م", 1160, totalY);
+    ctx.fillStyle = "#71828a"; ctx.font = "22px Tahoma, Arial, sans-serif";
+    ctx.fillText("شكراً لاختياركم " + settings.name, 1160, totalY + 75);
+
+    const base64 = canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
+    const jpeg = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+    const enc = value => new TextEncoder().encode(value);
+    const chunks = []; let length = 0; const offsets = [0];
+    const add = bytes => { chunks.push(bytes); length += bytes.length; };
+    const object = (id, value) => { offsets[id] = length; add(enc(id + " 0 obj\n" + value + "\nendobj\n")); };
+    add(enc("%PDF-1.4\n%PDF\n"));
+    object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    object(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+    offsets[4] = length;
+    add(enc("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + width + " /Height " + height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n"));
+    add(jpeg); add(enc("\nendstream\nendobj\n"));
+    const pageContent = enc("q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n");
+    offsets[5] = length; add(enc("5 0 obj\n<< /Length " + pageContent.length + " >>\nstream\n")); add(pageContent); add(enc("endstream\nendobj\n"));
+    const xrefOffset = length;
+    let xref = "xref\n0 6\n0000000000 65535 f \n";
+    for (let id = 1; id <= 5; id++) xref += String(offsets[id]).padStart(10, "0") + " 00000 n \n";
+    add(enc(xref + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF"));
+    return new Blob(chunks, { type: "application/pdf" });
+  }
+
+  function saveInvoicePdf(booking) {
+    const invoiceId = "AY-INV-" + booking.id;
+    const fileName = "invoice-" + booking.id + ".pdf";
+    const blob = buildInvoicePdf(booking);
+    const file = new File([blob], fileName, { type: "application/pdf" });
+    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isAppleMobile && navigator.canShare?.({ files: [file] })) {
+      showToast("اختار حفظ في الملفات من قائمة المشاركة");
+      navigator.share({ files: [file], title: invoiceId })
+        .catch(error => { if (error.name !== "AbortError") downloadBlob(blob, fileName); });
+      return;
+    }
+    downloadBlob(blob, fileName);
+    showToast("تم تنزيل الفاتورة PDF على الجهاز");
+  }
+
   function openInvoice(id) {
     const b=bookingById(id); if(!b)return;
-    const amount=Number(b.total)||0, number="AY-INV-"+b.id;
-    const rows=[["رقم الحجز",b.id],["العميل",b.customer],["الهاتف",b.phone],["لوحة السيارة",b.plate],
-      ["فئة السيارة",b.vehicle],["الخدمة",b.pricingSnapshot?.serviceName||b.serviceName],
-      ["موعد الحجز",formatDate(b.date)+" - "+b.time],["طريقة الدفع",paymentLabels[b.payment]||"غير محدد"],
-      ["حالة الدفع",paymentStatusLabels[b.paymentStatus]||paymentStatusLabels.unknown]];
-    const contents='<header class="brand"><h1>'+escapeHtml(settings.name)+'</h1><div>فاتورة حجز</div></header><h2>فاتورة رقم '+escapeHtml(number)+'</h2><table><tbody>'+
-      rows.map(r=>"<tr><th>"+escapeHtml(r[0])+"</th><td>"+escapeHtml(r[1])+"</td></tr>").join("")+
-      '</tbody></table><p class="amount">الإجمالي: '+amount+' ج.م</p><p class="muted">حالة الحجز: '+escapeHtml(statusLabels[b.status]||"محجوز")+'</p>';
-    printableDocument("فاتورة "+number,contents,settings.name+" - فاتورة "+number+"\nالعميل: "+b.customer+"\nالإجمالي: "+amount+" ج.م");
+    try { saveInvoicePdf(b); }
+    catch { showToast("تعذر إنشاء الفاتورة PDF على هذا الجهاز"); }
   }
   function exportReportPdf() {
     const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
@@ -881,9 +956,9 @@
     document.getElementById("vehicleType").addEventListener("change", calculateBookingTotal);
     document.getElementById("bookingForm").addEventListener("submit", event => {
       event.preventDefault();
-      const phone = document.getElementById("customerPhone").value.replace(/\D/g, "");
-      if (!/^01[0125]\d{8}$/.test(phone)) {
-        showToast("اكتب رقم موبايل مصري صحيح");
+      const phone = normalizeCustomerPhone(document.getElementById("customerPhone").value);
+      if (!phone) {
+        showToast("اكتب رقمًا من 7 إلى 15 رقمًا، ويمكن إضافة مفتاح الدولة");
         document.getElementById("customerPhone").focus();
         return;
       }
