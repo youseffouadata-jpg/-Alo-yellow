@@ -711,95 +711,33 @@
     downloadBlob(new Blob([zipStored(files)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"alo-yellow-report-"+localDate()+".xlsx");
     showToast("تم تصدير ملف Excel");
   }
-  function printableDocument(title, contents, shareText) {
+  function printableDocument(title, contents, shareText, actionsHtml = "") {
     const popup=window.open("","_blank");
     if(!popup){showToast("اسمح بالنوافذ المنبثقة لفتح المستند");return;}
     popup.document.open();
     popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+'</title><style>'+
-      '*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#172b35;margin:0;padding:28px;background:#fff;direction:rtl}h1,h2{margin:0 0 16px;color:#082b3b}h1{font-size:24px}.brand{border-bottom:3px solid #e2ad00;padding-bottom:14px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:14px 0 22px}th,td{border:1px solid #d8e1e4;padding:9px;text-align:right;vertical-align:top}th{background:#f3f6f7}.actions{display:flex;gap:10px;margin:0 auto 24px;max-width:780px}.actions button{padding:11px 17px;border:0;border-radius:8px;background:#e2ad00;font-weight:bold;cursor:pointer}.paper{max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#725600}.muted{color:#627680}@media print{body{padding:0}.actions{display:none}.paper{max-width:none}tr{break-inside:avoid}}'+
-      '</style></head><body><div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">مشاركة التفاصيل</button></div><main class="paper">'+contents+'</main><script>'+
+      '*{box-sizing:border-box}html{font-family:Tahoma,"Segoe UI",Arial,sans-serif}body{color:#172b35;margin:0;padding:24px;background:#fff;direction:rtl;-webkit-text-size-adjust:100%}h1,h2{margin:0 0 16px;color:#082b3b}h1{font-size:24px}.brand{border-bottom:3px solid #e2ad00;padding-bottom:14px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed}th,td{border:1px solid #d8e1e4;padding:10px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f6f7;width:36%}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 auto 14px;max-width:780px}.actions button{min-height:44px;padding:11px 17px;border:0;border-radius:8px;background:#e2ad00;font-weight:bold;cursor:pointer}.print-help{max-width:780px;margin:0 auto 18px;padding:12px;background:#fff8d9;border-radius:8px;line-height:1.7}.paper{max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#725600}.muted{color:#627680}@page{size:A4 portrait;margin:14mm}@media print{body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,.print-help{display:none}.paper{max-width:none}tr,.brand,.amount{break-inside:avoid;page-break-inside:avoid}}@media(max-width:600px){body{padding:14px}.actions button{flex:1}}'+
+      '</style></head><body>'+(actionsHtml || '<div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">مشاركة التفاصيل</button></div>')+'<main class="paper">'+contents+'</main><script>'+
       'document.getElementById("shareButton").addEventListener("click",async(event)=>{const b=event.currentTarget,text=b.dataset.share,title=b.dataset.title;try{if(navigator.share)await navigator.share({title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("تم نسخ تفاصيل المستند")}}catch(e){}});</scr'+'ipt></body></html>');
     popup.document.close();
   }
-  function buildInvoicePdf(booking) {
-    const width = 1240, height = 1754, canvas = document.createElement("canvas");
-    canvas.width = width; canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height);
-    ctx.direction = "rtl"; ctx.textAlign = "right"; ctx.fillStyle = "#082b3b";
-    ctx.font = "bold 48px Tahoma, Arial, sans-serif"; ctx.fillText(settings.name, 1160, 120);
-    ctx.font = "bold 34px Tahoma, Arial, sans-serif"; ctx.fillText("فاتورة حجز", 1160, 190);
-    ctx.font = "bold 28px Tahoma, Arial, sans-serif"; ctx.fillStyle = "#705600";
-    ctx.fillText("رقم الفاتورة: AY-INV-" + booking.id, 1160, 255);
-    ctx.strokeStyle = "#e2ad00"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(80, 290); ctx.lineTo(1160, 290); ctx.stroke();
-
-    const rows = [
-      ["رقم الحجز", booking.id], ["العميل", booking.customer], ["الهاتف", booking.phone],
-      ["لوحة السيارة", booking.plate], ["فئة السيارة", booking.vehicle],
-      ["الخدمة", booking.pricingSnapshot?.serviceName || booking.serviceName],
-      ["موعد الحجز", formatDate(booking.date) + " - " + booking.time],
-      ["طريقة الدفع", paymentLabels[booking.payment] || "غير محدد"],
-      ["حالة الدفع", paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown]
-    ];
-    const rowTop = 330, rowHeight = 112;
-    rows.forEach((row, index) => {
-      const y = rowTop + index * rowHeight;
-      if (index % 2 === 0) { ctx.fillStyle = "#f4f7f8"; ctx.fillRect(80, y, 1080, rowHeight); }
-      ctx.fillStyle = "#29444f"; ctx.font = "bold 27px Tahoma, Arial, sans-serif"; ctx.textAlign = "right"; ctx.direction = "rtl";
-      ctx.fillText(row[0], 1115, y + 66, 400);
-      ctx.fillStyle = "#132b37"; ctx.font = "27px Tahoma, Arial, sans-serif";
-      ctx.fillText(String(row[1] || "—"), 700, y + 66, 600);
-      ctx.strokeStyle = "#dfe7ea"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(80, y + rowHeight); ctx.lineTo(1160, y + rowHeight); ctx.stroke();
-    });
-    const totalY = rowTop + rows.length * rowHeight + 90;
-    ctx.textAlign = "right"; ctx.direction = "rtl"; ctx.fillStyle = "#725600";
-    ctx.font = "bold 42px Tahoma, Arial, sans-serif";
-    ctx.fillText("الإجمالي: " + (Number(booking.total) || 0) + " ج.م", 1160, totalY);
-    ctx.fillStyle = "#71828a"; ctx.font = "22px Tahoma, Arial, sans-serif";
-    ctx.fillText("شكراً لاختياركم " + settings.name, 1160, totalY + 75);
-
-    const base64 = canvas.toDataURL("image/jpeg", 0.9).split(",")[1];
-    const jpeg = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
-    const enc = value => new TextEncoder().encode(value);
-    const chunks = []; let length = 0; const offsets = [0];
-    const add = bytes => { chunks.push(bytes); length += bytes.length; };
-    const object = (id, value) => { offsets[id] = length; add(enc(id + " 0 obj\n" + value + "\nendobj\n")); };
-    add(enc("%PDF-1.4\n%PDF\n"));
-    object(1, "<< /Type /Catalog /Pages 2 0 R >>");
-    object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-    object(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
-    offsets[4] = length;
-    add(enc("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + width + " /Height " + height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n"));
-    add(jpeg); add(enc("\nendstream\nendobj\n"));
-    const pageContent = enc("q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n");
-    offsets[5] = length; add(enc("5 0 obj\n<< /Length " + pageContent.length + " >>\nstream\n")); add(pageContent); add(enc("endstream\nendobj\n"));
-    const xrefOffset = length;
-    let xref = "xref\n0 6\n0000000000 65535 f \n";
-    for (let id = 1; id <= 5; id++) xref += String(offsets[id]).padStart(10, "0") + " 00000 n \n";
-    add(enc(xref + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF"));
-    return new Blob(chunks, { type: "application/pdf" });
-  }
-
-  function saveInvoicePdf(booking) {
-    const invoiceId = "AY-INV-" + booking.id;
-    const fileName = "invoice-" + booking.id + ".pdf";
-    const blob = buildInvoicePdf(booking);
-    const file = new File([blob], fileName, { type: "application/pdf" });
-    const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (isAppleMobile && navigator.canShare?.({ files: [file] })) {
-      showToast("اختار حفظ في الملفات من قائمة المشاركة");
-      navigator.share({ files: [file], title: invoiceId })
-        .catch(error => { if (error.name !== "AbortError") downloadBlob(blob, fileName); });
-      return;
-    }
-    downloadBlob(blob, fileName);
-    showToast("تم تنزيل الفاتورة PDF على الجهاز");
-  }
-
   function openInvoice(id) {
     const b=bookingById(id); if(!b)return;
-    try { saveInvoicePdf(b); }
-    catch { showToast("تعذر إنشاء الفاتورة PDF على هذا الجهاز"); }
+    const number = "AY-INV-" + b.id;
+    const rows = [
+      ["رقم الحجز", b.id], ["العميل", b.customer], ["الهاتف", b.phone], ["لوحة السيارة", b.plate],
+      ["فئة السيارة", b.vehicle], ["الخدمة", b.pricingSnapshot?.serviceName || b.serviceName],
+      ["موعد الحجز", formatDate(b.date) + " - " + b.time], ["طريقة الدفع", paymentLabels[b.payment] || "غير محدد"],
+      ["حالة الدفع", paymentStatusLabels[b.paymentStatus] || paymentStatusLabels.unknown]
+    ];
+    const contents = '<header class="brand"><h1>' + escapeHtml(settings.name) + '</h1><div>فاتورة حجز</div></header><h2>فاتورة رقم ' + escapeHtml(number) + '</h2><table><tbody>' +
+      rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1] || "—") + '</td></tr>').join("") +
+      '</tbody></table><p class="amount">الإجمالي: ' + (Number(b.total) || 0) + ' ج.م</p><p class="muted">حالة الحجز: ' + escapeHtml(statusLabels[b.status] || "محجوز") + '</p>';
+    const mobileHelp = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+      ? '<p class="print-help">للحفظ PDF: اضغط الزر، ثم اختر حفظ في الملفات على iPhone أو Save as PDF على Android.</p>' : '';
+    const actions = '<div class="actions"><button onclick="window.print()">حفظ أو طباعة PDF</button>' +
+      '<button id="shareButton" data-title="' + escapeHtml("فاتورة " + number) + '" data-share="' + escapeHtml(settings.name + " - فاتورة " + number + "\nالعميل: " + b.customer + "\nالإجمالي: " + (Number(b.total) || 0) + " ج.م") + '">مشاركة التفاصيل</button></div>';
+    printableDocument("invoice-" + b.id, contents, "", actions + mobileHelp);
   }
   function exportReportPdf() {
     const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
