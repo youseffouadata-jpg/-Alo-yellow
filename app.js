@@ -9,8 +9,18 @@
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
   const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
-  const defaultSettings = { name: "Alo yellow", primary: "#e2ad00", navy: "#071f2f", payment: "cash", language: "ar" };
-  let settings = (() => { try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }; } catch { return { ...defaultSettings }; } })();
+  const defaultSettings = { name: "Alo yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar" };
+  let settings = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+      return {
+        ...defaultSettings, ...saved,
+        primary: saved.primary?.toLowerCase() === "#e2ad00" ? defaultSettings.primary : (saved.primary || defaultSettings.primary),
+        accent: saved.accent || defaultSettings.accent,
+        navy: saved.navy?.toLowerCase() === "#071f2f" ? defaultSettings.navy : (saved.navy || defaultSettings.navy)
+      };
+    } catch { return { ...defaultSettings }; }
+  })();
   const SESSION_KEY = "aloYellowAdminSystem.session.v2";
   const DATA_VERSION_KEY = "aloYellowAdminSystem.dataVersion";
   const defaultPricing = {
@@ -84,13 +94,15 @@
     "الرئيسية":"Home", "الحجوزات":"Bookings", "الموظفون":"Employees", "التقارير":"Reports", "الأسعار والخدمات":"Services & pricing", "إعدادات النظام":"System settings",
     "ملخص تشغيل الشركة اليوم":"Today's operations overview", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها":"Create, review, invoice, or cancel bookings", "إدارة بيانات الفريق وحالة العمل":"Manage team and work status", "المؤشرات المالية والتشغيلية":"Financial and operational metrics", "إدارة الخدمات وفئات السيارات وأسعارها":"Manage services, vehicle categories, and prices", "تخصيص هوية النظام وتفضيلات التشغيل":"Customize system identity and preferences",
     "حفظ سحابي":"Cloud sync", "+ حجز جديد":"+ New booking", "إعداد الأسعار والخدمات":"Service and pricing settings", "إضافة خدمة":"Add service", "إضافة فئة سيارة":"Add vehicle category", "إعدادات النظام":"System settings", "خصص هوية لوحة الإدارة وتفضيلات التشغيل.":"Customize the admin panel and operating preferences.",
-    "هوية النظام":"System identity", "تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.":"These settings apply to the admin panel in this browser.", "اسم النظام":"System name", "اللون الأساسي":"Primary color", "لون القائمة الجانبية":"Sidebar color", "تفضيل التشغيل":"Default payment method", "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "حفظ الإعدادات":"Save settings", "إدارة البيانات":"Data management", "حذف الحجوزات والموظفين والأسعار وفئات السيارات من هذا النظام وقاعدة البيانات السحابية.":"Delete bookings, employees, prices, and vehicle categories from this system and cloud database.", "مسح كل بيانات النظام":"Clear all system data", "مدير النظام":"System admin", "موظف كاشير":"Cashier", "خروج":"Log out", "منطقة الفريق":"Team portal", "أهلاً بك من جديد":"Welcome back", "اسم المستخدم":"Username", "كلمة المرور":"Password", "دخول النظام":"Sign in",
+    "هوية النظام":"System identity", "تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.":"These settings apply to the admin panel in this browser.", "اسم النظام":"System name", "اللون الأساسي":"Primary color", "اللون الأصفر":"Yellow", "اللون الوردي":"Pink", "لون القائمة الجانبية":"Sidebar color", "تفضيل التشغيل":"Default payment method", "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "حفظ الإعدادات":"Save settings", "إدارة البيانات":"Data management", "حذف الحجوزات والموظفين والأسعار وفئات السيارات من هذا النظام وقاعدة البيانات السحابية.":"Delete bookings, employees, prices, and vehicle categories from this system and cloud database.", "مسح كل بيانات النظام":"Clear all system data", "مدير النظام":"System admin", "موظف كاشير":"Cashier", "خروج":"Log out", "منطقة الفريق":"Team portal", "أهلاً بك من جديد":"Welcome back", "اسم المستخدم":"Username", "كلمة المرور":"Password", "دخول النظام":"Sign in",
     "لوحة التشغيل":"Operations", "واجهة العملاء":"Customer site", "فتح الموقع":"Open website", "ملخص الحجوزات والتحصيل اليوم":"Today's bookings and payments", "مركز التشغيل":"Operations center", "صباح الشغل المنظم 👋":"A well organized day 👋", "تابع حركة الحجوزات والتحصيل والفريق من مكان واحد.":"Track bookings, payments, and your team in one place.", "إضافة حجز سريع":"Quick booking", "حجوزات اليوم":"Today's bookings", "تحصيل اليوم":"Today's payments", "الموظفون النشطون":"Active employees", "حالة الفريق":"Team status", "المهام النشطة الآن.":"Active jobs right now.", "الإدارة":"Manage", "عرض الكل":"View all", "الحجوزات":"Bookings", "آخر الحجوزات وحالتها الحالية.":"Recent bookings and their status.", "لا توجد حجوزات":"No bookings", "غير معيّن":"Unassigned", "إضافة حجز":"Add booking", "إدارة بيانات الفريق وحالة العمل والمهام المسندة.":"Manage team profiles, availability, and assigned jobs.", "+ إضافة موظف":"+ Add employee", "التقارير":"Reports", "الأسعار والخدمات":"Services & pricing", "إضافة فئة سيارة":"Add vehicle category", "كل الحالات":"All statuses", "محجوز":"Booked", "ملغي":"Cancelled", "كل الموظفين":"All employees", "نشط":"Active", "موقوف":"Inactive", "بحث":"Search", "مسح الفلاتر":"Clear filters", "تعديل":"Edit", "إلغاء":"Cancel", "الفاتورة":"Invoice", "حفظ الحجز":"Save booking", "إلغاء الحجز":"Cancel booking", "إضافة موظف":"Add employee", "حفظ الموظف":"Save employee", "اسم العميل":"Customer name", "رقم الموبايل":"Mobile number", "رقم لوحة السيارة":"License plate", "نوع السيارة":"Vehicle type", "الخدمة":"Service", "التاريخ":"Date", "الوقت":"Time", "الموظف المسؤول":"Assigned employee", "طريقة الدفع":"Payment method", "الإجمالي المحسوب":"Calculated total", "ملاحظات":"Notes", "الاسم الكامل":"Full name", "الوظيفة":"Role", "منطقة العمل":"Work area", "الوردية":"Shift", "حالة الموظف":"Employee status", "تأكيد الإجراء":"Confirm action", "هل تريد المتابعة؟":"Do you want to continue?", "رجوع":"Go back", "تأكيد":"Confirm", "الرئيسية":"Home", "المؤشرات المالية والتشغيلية":"Financial and operational metrics"
   };
 
   function applySettings() {
     document.documentElement.style.setProperty("--gold", settings.primary);
     document.documentElement.style.setProperty("--gold-2", tintColor(settings.primary));
+    document.documentElement.style.setProperty("--pink", settings.accent || defaultSettings.accent);
+    document.documentElement.style.setProperty("--pink-dark", darkenColor(settings.accent || defaultSettings.accent));
     document.documentElement.style.setProperty("--navy", settings.navy);
     document.title = `${settings.name} | ${settings.language === "ar" ? "النظام الإداري" : "Admin system"}`;
     document.querySelectorAll("[data-brand-name]").forEach(node => node.textContent = settings.name);
@@ -107,6 +119,7 @@
     const nameInput = document.getElementById("systemName");
     if (nameInput && document.activeElement !== nameInput) nameInput.value = settings.name;
     const primaryInput = document.getElementById("primaryColor"); if (primaryInput) primaryInput.value = settings.primary;
+    const accentInput = document.getElementById("accentColor"); if (accentInput) accentInput.value = settings.accent || defaultSettings.accent;
     const navyInput = document.getElementById("navyColor"); if (navyInput) navyInput.value = settings.navy;
     const paymentInput = document.getElementById("defaultPayment"); if (paymentInput) paymentInput.value = settings.payment || "cash";
   }
@@ -114,6 +127,11 @@
   function tintColor(hex) {
     const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => parseInt(value, 16)) || [255, 216, 77];
     return `#${values.map(value => Math.round(value + (255 - value) * .3).toString(16).padStart(2, "0")).join("")}`;
+  }
+
+  function darkenColor(hex) {
+    const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => Math.max(0, Math.round(parseInt(value, 16) * .86))) || [201, 0, 109];
+    return `#${values.map(value => value.toString(16).padStart(2, "0")).join("")}`;
   }
 
   const defaultEmployees = [
@@ -716,7 +734,7 @@
     if(!popup){showToast("اسمح بالنوافذ المنبثقة لفتح المستند");return;}
     popup.document.open();
     popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+'</title><style>'+
-      '*{box-sizing:border-box}html{font-family:Tahoma,"Segoe UI",Arial,sans-serif}body{color:#172b35;margin:0;padding:24px;background:#fff;direction:rtl;-webkit-text-size-adjust:100%}h1,h2{margin:0 0 16px;color:#082b3b}h1{font-size:24px}.brand{border-bottom:3px solid #e2ad00;padding-bottom:14px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed}th,td{border:1px solid #d8e1e4;padding:10px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f6f7;width:36%}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 auto 14px;max-width:780px}.actions button{min-height:44px;padding:11px 17px;border:0;border-radius:8px;background:#e2ad00;font-weight:bold;cursor:pointer}.print-help{max-width:780px;margin:0 auto 18px;padding:12px;background:#fff8d9;border-radius:8px;line-height:1.7}.paper{max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#725600}.muted{color:#627680}@page{size:A4 portrait;margin:14mm}@media print{body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,.print-help{display:none}.paper{max-width:none}tr,.brand,.amount{break-inside:avoid;page-break-inside:avoid}}@media(max-width:600px){body{padding:14px}.actions button{flex:1}}'+
+      '*{box-sizing:border-box}html{font-family:Montserrat,"Noto Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif}body{color:#222;margin:0;padding:24px;background:#fff;direction:rtl;-webkit-text-size-adjust:100%}h1,h2{margin:0 0 16px;color:#222}h1{font-size:24px}.brand{display:flex;align-items:center;gap:12px;border-bottom:3px solid #d7df01;padding-bottom:14px;margin-bottom:20px}.brand img{width:80px;height:64px;object-fit:contain}.brand h1{margin:0}.brand-copy{flex:1}table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed}th,td{border:1px solid #e5e5e5;padding:10px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#f5f5f5;width:36%}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 auto 14px;max-width:780px}.actions button{min-height:44px;padding:11px 17px;border:0;border-radius:8px;background:#e6007e;color:#fff;font-weight:bold;cursor:pointer}.print-help{max-width:780px;margin:0 auto 18px;padding:12px;background:#fbfcdc;border-radius:8px;line-height:1.7}.paper{max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#e6007e}.muted{color:#6b7280}@page{size:A4 portrait;margin:14mm}@media print{body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,.print-help{display:none}.paper{max-width:none}tr,.brand,.amount{break-inside:avoid;page-break-inside:avoid}}@media(max-width:600px){body{padding:14px}.actions button{flex:1}}'+
       '</style></head><body>'+(actionsHtml || '<div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">مشاركة التفاصيل</button></div>')+'<main class="paper">'+contents+'</main><script>'+
       'document.getElementById("shareButton").addEventListener("click",async(event)=>{const b=event.currentTarget,text=b.dataset.share,title=b.dataset.title;try{if(navigator.share)await navigator.share({title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("تم نسخ تفاصيل المستند")}}catch(e){}});</scr'+'ipt></body></html>');
     popup.document.close();
@@ -730,7 +748,8 @@
       ["موعد الحجز", formatDate(b.date) + " - " + b.time], ["طريقة الدفع", paymentLabels[b.payment] || "غير محدد"],
       ["حالة الدفع", paymentStatusLabels[b.paymentStatus] || paymentStatusLabels.unknown]
     ];
-    const contents = '<header class="brand"><h1>' + escapeHtml(settings.name) + '</h1><div>فاتورة حجز</div></header><h2>فاتورة رقم ' + escapeHtml(number) + '</h2><table><tbody>' +
+    const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
+    const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>فاتورة حجز</div></div></header><h2>فاتورة رقم ' + escapeHtml(number) + '</h2><table><tbody>' +
       rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1] || "—") + '</td></tr>').join("") +
       '</tbody></table><p class="amount">الإجمالي: ' + (Number(b.total) || 0) + ' ج.م</p><p class="muted">حالة الحجز: ' + escapeHtml(statusLabels[b.status] || "محجوز") + '</p>';
     const mobileHelp = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
@@ -742,7 +761,8 @@
   function exportReportPdf() {
     const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
     const rows=result.rows.map((row,i)=>"<tr>"+row.map(v=>i===0?"<th>"+escapeHtml(v)+"</th>":"<td>"+escapeHtml(v)+"</td>").join("")+"</tr>").join("");
-    const contents='<header class="brand"><h1>'+escapeHtml(settings.name)+'</h1><div>تقرير الحجوزات من '+escapeHtml(from)+' إلى '+escapeHtml(to)+'</div></header><table><tbody>'+rows+'</tbody></table>';
+    const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
+    const contents='<header class="brand"><img src="'+escapeHtml(logoSrc)+'" alt=""><div class="brand-copy"><h1>'+escapeHtml(settings.name)+'</h1><div>تقرير الحجوزات من '+escapeHtml(from)+' إلى '+escapeHtml(to)+'</div></div></header><table><tbody>'+rows+'</tbody></table>';
     printableDocument("تقرير "+settings.name,contents,"تقرير "+settings.name+": "+d.source.length+" حجز، الإيرادات المدفوعة "+d.revenue+" جنيه، الملغاة "+d.cancelled.length);
   }
 
@@ -756,6 +776,7 @@
       event.preventDefault();
       settings.name = document.getElementById("systemName").value.trim() || defaultSettings.name;
       settings.primary = document.getElementById("primaryColor").value;
+      settings.accent = document.getElementById("accentColor").value;
       settings.navy = document.getElementById("navyColor").value;
       settings.payment = document.getElementById("defaultPayment").value;
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); applySettings();

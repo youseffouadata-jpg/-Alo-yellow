@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="نظام Alo yellow الإداري لإدارة الحجوزات والموظفين والتقارير">
   <title>Alo yellow | النظام الإداري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -13,7 +16,7 @@
     <div class="login-decoration decoration-two"></div>
     <article class="login-card">
       <div class="login-brand">
-        <span class="brand-mark">A</span>
+        <img class="brand-symbol" src="assets/alo-yellow-symbol.png" alt="شعار Alo Yellow">
         <div><strong data-brand-name>Alo yellow</strong><small>نظام إدارة الشركة</small></div>
       </div>
       <div class="login-copy">
@@ -34,7 +37,7 @@
   <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <span class="brand-mark">A</span>
+        <img class="brand-symbol" src="assets/alo-yellow-symbol.png" alt="شعار Alo Yellow">
         <div><strong data-brand-name>Alo yellow</strong><small>لوحة التشغيل</small></div>
       </div>
 
@@ -185,8 +188,9 @@
             <div class="panel-head"><div><h3>هوية النظام</h3><p>تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.</p></div></div>
             <form id="settingsForm" class="form-grid two">
               <label><span>اسم النظام</span><input id="systemName" maxlength="40" required></label>
-              <label><span>اللون الأساسي</span><input id="primaryColor" type="color" value="#e2ad00"></label>
-              <label><span>لون القائمة الجانبية</span><input id="navyColor" type="color" value="#071f2f"></label>
+              <label><span>اللون الأصفر</span><input id="primaryColor" type="color" value="#d7df01"></label>
+              <label><span>اللون الوردي</span><input id="accentColor" type="color" value="#e6007e"></label>
+              <label><span>لون القائمة الجانبية</span><input id="navyColor" type="color" value="#222222"></label>
               <label class="switch-label"><span>تفضيل التشغيل</span><select id="defaultPayment"><option value="cash">نقداً</option><option value="card">بطاقة بنكية</option><option value="wallet">محفظة إلكترونية</option><option value="instapay">InstaPay</option></select></label>
               <div class="full modal-actions"><button class="primary-button" type="submit">حفظ الإعدادات</button></div>
             </form>
