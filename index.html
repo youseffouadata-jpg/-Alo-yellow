@@ -14,24 +14,24 @@
   <section class="login-view" id="loginView">
     <div class="login-decoration decoration-one"></div>
     <div class="login-decoration decoration-two"></div>
-    <article class="login-card">
-      <div class="login-brand">
-        <img class="brand-symbol" src="assets/alo-yellow-symbol.png" alt="شعار Alo Yellow">
-        <div><strong data-brand-name>Alo yellow</strong><small>نظام إدارة الشركة</small></div>
-      </div>
-      <div class="login-copy">
-        <span class="eyebrow">منطقة الفريق</span>
-        <h1>أهلاً بك من جديد</h1>
-        <p>سجّل الدخول لإدارة الحجوزات والموظفين والتقارير اليومية.</p>
-      </div>
-      <form id="loginForm" class="login-form">
-        <label><span>اسم المستخدم</span><input id="loginUsername" type="text" autocomplete="username" required placeholder="اسم المستخدم"></label>
-        <label><span>كلمة المرور</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
-        <p class="form-error" id="loginError" role="alert"></p>
-        <button class="primary-button wide" type="submit">دخول النظام</button>
-      </form>
-      <p class="security-note">يتم التحقق من بيانات الدخول على الخادم، وتُحفظ بيانات التشغيل في قاعدة البيانات.</p>
-    </article>
+    <div class="login-layout">
+      <aside class="login-brand-panel" aria-label="Alo Yellow">
+        <img class="login-full-logo" src="assets/alo-yellow-full-logo.png" alt="شعار Alo Yellow">
+      </aside>
+      <article class="login-card">
+        <div class="login-copy">
+          <h1>أهلاً بك من جديد</h1>
+          <p>سجّل الدخول لإدارة الحجوزات والموظفين والتقارير اليومية.</p>
+        </div>
+        <form id="loginForm" class="login-form">
+          <label><span>اسم المستخدم</span><input id="loginUsername" type="text" autocomplete="username" required placeholder="اسم المستخدم"></label>
+          <label><span>كلمة المرور</span><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+          <p class="form-error" id="loginError" role="alert"></p>
+          <button class="primary-button wide" type="submit">دخول النظام</button>
+        </form>
+        <p class="security-note">يتم التحقق من بيانات الدخول على الخادم، وتُحفظ بيانات التشغيل في قاعدة البيانات.</p>
+      </article>
+    </div>
   </section>
 
   <div class="app-shell" id="appShell" hidden>
