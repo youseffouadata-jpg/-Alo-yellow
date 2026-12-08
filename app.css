@@ -45,18 +45,25 @@ button { cursor: pointer; }
 .decoration-one { width: 420px; height: 420px; top: -210px; right: -120px; }
 .decoration-two { width: 300px; height: 300px; bottom: -150px; left: -90px; }
 
-.login-layout { width: min(1040px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); align-items: center; gap: 28px; position: relative; z-index: 1; }
-.login-brand-panel { min-width: 0; min-height: 450px; display: grid; place-items: center; }
-.login-full-logo { display: block; width: min(390px, 100%); height: 430px; object-fit: contain; filter: drop-shadow(0 18px 35px rgba(34,34,34,0.12)); }
+.login-layout { width: min(1240px, 100%); min-height: min(720px, calc(100vh - 64px)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 0; position: relative; z-index: 1; overflow: hidden; background: #fff; border: 1px solid #ececec; border-radius: 30px; box-shadow: 0 30px 80px rgba(34,34,34,0.12); }
+.login-brand-panel { min-width: 0; min-height: 610px; display: grid; place-items: stretch; overflow: hidden; background: #fff; }
+.login-desktop-image { display: block; width: 100%; height: 100%; min-height: 610px; object-fit: cover; }
+.login-mobile-logo { display: none; }
+html[dir="ltr"] .login-brand-panel { grid-column: 2; }
+html[dir="ltr"] .login-card { grid-column: 1; }
 .login-card {
-  width: min(470px, 100%);
+  width: 100%;
+  min-width: 0;
   position: relative;
   z-index: 1;
-  padding: 30px;
-  background: rgba(255,255,255,0.98);
-  border: 1px solid #e5e5e5;
-  border-radius: 24px;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.28);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 54px clamp(28px, 5vw, 72px);
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .login-brand, .sidebar-brand { display: flex; align-items: center; gap: 12px; }
@@ -344,9 +351,14 @@ tbody tr:hover { background: #fffdf5; }
 }
 
 @media (max-width: 900px) {
-  .login-layout { width: min(470px, 100%); grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .login-brand-panel { min-height: 170px; }
-  .login-full-logo { width: min(220px, 58vw); height: 185px; }
+  .login-view { padding: 18px 20px; }
+  .login-layout { width: min(470px, 100%); min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 14px; background: #fbfbea; border: 1px solid rgba(215,223,1,0.18); border-radius: 30px; box-shadow: 0 18px 48px rgba(34,34,34,0.1); }
+  .login-brand-panel { min-height: 180px; place-items: center; background: transparent; }
+  html[dir="ltr"] .login-brand-panel, html[dir="ltr"] .login-card { grid-column: 1; }
+  .login-desktop-image { display: none; }
+  .login-mobile-logo { display: block; width: min(170px, 52vw); height: 180px; object-fit: contain; }
+  .login-card { padding: 28px 24px; background: #fff; border: 1px solid #f0f0eb; border-radius: 27px; box-shadow: 0 8px 24px rgba(34,34,34,0.06); }
+  .login-copy { text-align: center; }
   .app-shell { grid-template-columns: 1fr; }
   .sidebar { position: fixed; top: 0; right: 0; width: min(290px, 86vw); height: 100vh; height: 100dvh; transform: translateX(105%); transition: 200ms ease; }
   .app-shell.menu-open .sidebar { transform: none; }
@@ -367,6 +379,9 @@ tbody tr:hover { background: #fffdf5; }
   .topbar-actions { width: 100%; justify-content: space-between; gap: 8px; }
   .topbar-actions > button { min-height: 44px; flex: 1; }
   .topbar-actions .primary-button { min-height: 44px; }
+  .login-layout { padding: 12px; }
+  .login-brand-panel { min-height: 170px; }
+  .login-mobile-logo { width: 132px; height: 142px; }
   .login-card { padding: 23px 19px; }
   .topbar { min-height: 76px; padding: 11px 12px; }
   .topbar h1 { font-size: 18px; }
@@ -408,7 +423,90 @@ tbody tr:hover { background: #fffdf5; }
 .settings-card, .settings-danger { margin-bottom: 18px; }
 .settings-card .form-grid { margin-top: 18px; }
 .settings-card input[type="color"] { width: 100%; min-height: 46px; padding: 4px; }
+.dark-mode-option { position: relative; display: flex !important; align-items: center; gap: 12px; min-height: 58px; padding: 10px 13px; background: #fafafa; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.dark-mode-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dark-switch-track { width: 50px; height: 28px; position: relative; flex: none; background: #c9c9c9; border-radius: 999px; transition: background 160ms ease; }
+.dark-switch-track::after { content: ""; width: 22px; height: 22px; position: absolute; top: 3px; left: 3px; background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.2); transition: transform 160ms ease; }
+.dark-mode-option input:checked + .dark-switch-track { background: var(--pink); }
+.dark-mode-option input:checked + .dark-switch-track::after { transform: translateX(22px); }
+.dark-mode-option input:focus-visible + .dark-switch-track { outline: 3px solid rgba(230,0,126,0.24); outline-offset: 3px; }
+.dark-mode-copy { display: grid; gap: 3px; }
+.dark-mode-copy strong { color: var(--ink); font-size: 14px; }
+.dark-mode-copy small { color: var(--muted); font-size: 12px; }
 .settings-danger { border-color: #efc9cc; }
 .settings-danger .danger-button { min-height: 44px; padding: 0 16px; }
 
 .export-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f1f1f1;
+  --muted: #b0b3b8;
+  --line: #414141;
+  --paper: #242424;
+  --canvas: #171717;
+  --gold-soft: #383b0b;
+  --pink-soft: #472139;
+  --shadow: 0 14px 40px rgba(0,0,0,0.3);
+}
+html[data-theme="dark"] body { color: var(--ink); background: var(--canvas); }
+html[data-theme="dark"] .login-view { background: radial-gradient(circle at 15% 15%, rgba(215,223,1,0.1), transparent 28%), radial-gradient(circle at 85% 85%, rgba(230,0,126,0.08), transparent 30%), #171717; }
+html[data-theme="dark"] .login-layout,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .panel-card,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .employee-card,
+html[data-theme="dark"] .filter-bar,
+html[data-theme="dark"] .report-filter,
+html[data-theme="dark"] .table-footer,
+html[data-theme="dark"] .modal-card,
+html[data-theme="dark"] .form-section,
+html[data-theme="dark"] .money-input,
+html[data-theme="dark"] .employee-info,
+html[data-theme="dark"] .mobile-menu,
+html[data-theme="dark"] .sidebar-link-box { color: var(--ink); background: #242424; border-color: var(--line); }
+html[data-theme="dark"] .login-brand-panel { background: #242424; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { color: var(--ink); background: #303030; border-color: #505050; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #a0a0a0; }
+html[data-theme="dark"] th,
+html[data-theme="dark"] .compact-row,
+html[data-theme="dark"] .performance-row,
+html[data-theme="dark"] .empty-box,
+html[data-theme="dark"] .employee-info,
+html[data-theme="dark"] .table-footer,
+html[data-theme="dark"] .pricing-toolbar { color: var(--ink); background: #2d2d2d; border-color: var(--line); }
+html[data-theme="dark"] td,
+html[data-theme="dark"] .cell-main,
+html[data-theme="dark"] .panel-head h3,
+html[data-theme="dark"] .section-head h2,
+html[data-theme="dark"] .login-copy h1,
+html[data-theme="dark"] .modal-head h2 { color: var(--ink); }
+html[data-theme="dark"] .cell-sub,
+html[data-theme="dark"] .panel-head p,
+html[data-theme="dark"] .section-head p,
+html[data-theme="dark"] .login-copy p,
+html[data-theme="dark"] .security-note { color: var(--muted); }
+html[data-theme="dark"] .ghost-button,
+html[data-theme="dark"] .row-action { color: var(--ink); background: #353535; border-color: #505050; }
+html[data-theme="dark"] .text-button,
+html[data-theme="dark"] .local-badge { color: #f3f39b; background: #393b11; border-color: #696b25; }
+html[data-theme="dark"] .booking-table tbody tr { background: #242424; border-color: var(--line); }
+html[data-theme="dark"] .booking-table tbody td { border-color: #3a3a3a; }
+html[data-theme="dark"] .compact-row,
+html[data-theme="dark"] .performance-row,
+html[data-theme="dark"] .empty-box { color: var(--ink); background: #2d2d2d; border-color: var(--line); }
+html[data-theme="dark"] .booking-table tbody tr:hover,
+html[data-theme="dark"] tbody tr:hover { background: #303030; }
+html[data-theme="dark"] .main-nav button,
+html[data-theme="dark"] .sidebar-user button { color: #e2e2e2; }
+html[data-theme="dark"] .sidebar-link-box span,
+html[data-theme="dark"] .sidebar-user small { color: #b7b7b7; }
+html[data-theme="dark"] .pricing-hint,
+html[data-theme="dark"] .sidebar-brand small { color: var(--muted); }
+html[data-theme="dark"] .settings-danger { background: #2b2022; border-color: #70434a; }
+html[data-theme="dark"] .dark-mode-option { background: #2d2d2d; border-color: var(--line); }

@@ -9,7 +9,7 @@
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
   const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
-  const defaultSettings = { name: "Alo yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar" };
+  const defaultSettings = { name: "Alo yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar", darkMode: false };
   let settings = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
@@ -95,15 +95,17 @@
     "ملخص تشغيل الشركة اليوم":"Today's operations overview", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها":"Create, review, invoice, or cancel bookings", "إدارة بيانات الفريق وحالة العمل":"Manage team and work status", "المؤشرات المالية والتشغيلية":"Financial and operational metrics", "إدارة الخدمات وفئات السيارات وأسعارها":"Manage services, vehicle categories, and prices", "تخصيص هوية النظام وتفضيلات التشغيل":"Customize system identity and preferences",
     "حفظ سحابي":"Cloud sync", "+ حجز جديد":"+ New booking", "إعداد الأسعار والخدمات":"Service and pricing settings", "إضافة خدمة":"Add service", "إضافة فئة سيارة":"Add vehicle category", "إعدادات النظام":"System settings", "خصص هوية لوحة الإدارة وتفضيلات التشغيل.":"Customize the admin panel and operating preferences.",
     "هوية النظام":"System identity", "تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.":"These settings apply to the admin panel in this browser.", "اسم النظام":"System name", "اللون الأساسي":"Primary color", "اللون الأصفر":"Yellow", "اللون الوردي":"Pink", "لون القائمة الجانبية":"Sidebar color", "تفضيل التشغيل":"Default payment method", "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "حفظ الإعدادات":"Save settings", "إدارة البيانات":"Data management", "حذف الحجوزات والموظفين والأسعار وفئات السيارات من هذا النظام وقاعدة البيانات السحابية.":"Delete bookings, employees, prices, and vehicle categories from this system and cloud database.", "مسح كل بيانات النظام":"Clear all system data", "مدير النظام":"System admin", "موظف كاشير":"Cashier", "خروج":"Log out", "منطقة الفريق":"Team portal", "أهلاً بك من جديد":"Welcome back", "اسم المستخدم":"Username", "كلمة المرور":"Password", "دخول النظام":"Sign in",
+    "الوضع الداكن":"Dark mode", "تشغيله على هذا الجهاز فقط":"Use dark mode on this device only",
     "لوحة التشغيل":"Operations", "واجهة العملاء":"Customer site", "فتح الموقع":"Open website", "ملخص الحجوزات والتحصيل اليوم":"Today's bookings and payments", "مركز التشغيل":"Operations center", "صباح الشغل المنظم 👋":"A well organized day 👋", "تابع حركة الحجوزات والتحصيل والفريق من مكان واحد.":"Track bookings, payments, and your team in one place.", "إضافة حجز سريع":"Quick booking", "حجوزات اليوم":"Today's bookings", "تحصيل اليوم":"Today's payments", "الموظفون النشطون":"Active employees", "حالة الفريق":"Team status", "المهام النشطة الآن.":"Active jobs right now.", "الإدارة":"Manage", "عرض الكل":"View all", "الحجوزات":"Bookings", "آخر الحجوزات وحالتها الحالية.":"Recent bookings and their status.", "لا توجد حجوزات":"No bookings", "غير معيّن":"Unassigned", "إضافة حجز":"Add booking", "إدارة بيانات الفريق وحالة العمل والمهام المسندة.":"Manage team profiles, availability, and assigned jobs.", "+ إضافة موظف":"+ Add employee", "التقارير":"Reports", "الأسعار والخدمات":"Services & pricing", "إضافة فئة سيارة":"Add vehicle category", "كل الحالات":"All statuses", "محجوز":"Booked", "ملغي":"Cancelled", "كل الموظفين":"All employees", "نشط":"Active", "موقوف":"Inactive", "بحث":"Search", "مسح الفلاتر":"Clear filters", "تعديل":"Edit", "إلغاء":"Cancel", "الفاتورة":"Invoice", "حفظ الحجز":"Save booking", "إلغاء الحجز":"Cancel booking", "إضافة موظف":"Add employee", "حفظ الموظف":"Save employee", "اسم العميل":"Customer name", "رقم الموبايل":"Mobile number", "رقم لوحة السيارة":"License plate", "نوع السيارة":"Vehicle type", "الخدمة":"Service", "التاريخ":"Date", "الوقت":"Time", "الموظف المسؤول":"Assigned employee", "طريقة الدفع":"Payment method", "الإجمالي المحسوب":"Calculated total", "ملاحظات":"Notes", "الاسم الكامل":"Full name", "الوظيفة":"Role", "منطقة العمل":"Work area", "الوردية":"Shift", "حالة الموظف":"Employee status", "تأكيد الإجراء":"Confirm action", "هل تريد المتابعة؟":"Do you want to continue?", "رجوع":"Go back", "تأكيد":"Confirm", "الرئيسية":"Home", "المؤشرات المالية والتشغيلية":"Financial and operational metrics"
   };
 
   function applySettings() {
+    document.documentElement.dataset.theme = settings.darkMode ? "dark" : "light";
     document.documentElement.style.setProperty("--gold", settings.primary);
     document.documentElement.style.setProperty("--gold-2", tintColor(settings.primary));
     document.documentElement.style.setProperty("--pink", settings.accent || defaultSettings.accent);
     document.documentElement.style.setProperty("--pink-dark", darkenColor(settings.accent || defaultSettings.accent));
-    document.documentElement.style.setProperty("--navy", settings.navy);
+    document.documentElement.style.setProperty("--navy", settings.darkMode ? "#171717" : settings.navy);
     document.title = `${settings.name} | ${settings.language === "ar" ? "النظام الإداري" : "Admin system"}`;
     document.querySelectorAll("[data-brand-name]").forEach(node => node.textContent = settings.name);
     document.documentElement.lang = settings.language;
@@ -122,6 +124,7 @@
     const accentInput = document.getElementById("accentColor"); if (accentInput) accentInput.value = settings.accent || defaultSettings.accent;
     const navyInput = document.getElementById("navyColor"); if (navyInput) navyInput.value = settings.navy;
     const paymentInput = document.getElementById("defaultPayment"); if (paymentInput) paymentInput.value = settings.payment || "cash";
+    const darkModeToggle = document.getElementById("darkModeToggle"); if (darkModeToggle) darkModeToggle.checked = Boolean(settings.darkMode);
   }
 
   function tintColor(hex) {
@@ -767,6 +770,12 @@
   }
 
   function bindEvents() {
+    document.getElementById("darkModeToggle").addEventListener("change", event => {
+      settings.darkMode = event.currentTarget.checked;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applySettings();
+      showToast(settings.darkMode ? "تم تفعيل الوضع الداكن على هذا الجهاز" : "تم إيقاف الوضع الداكن على هذا الجهاز");
+    });
     document.getElementById("languageToggle").addEventListener("click", () => {
       settings.language = settings.language === "ar" ? "en" : "ar";
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
