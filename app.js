@@ -768,6 +768,11 @@
     const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>فاتورة حجز</div></div></header><h2>فاتورة رقم ' + escapeHtml(number) + '</h2><table><tbody>' +
       rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1] || "—") + '</td></tr>').join("") +
       '</tbody></table><p class="amount">الإجمالي: ' + (Number(b.total) || 0) + ' ج.م</p><p class="muted">حالة الحجز: ' + escapeHtml(statusLabels[b.status] || "محجوز") + '</p>';
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+      const viewport = document.querySelector('meta[name="viewport"]');
+      const deviceWidth = Math.max(320, Math.round(window.screen.width || window.innerWidth));
+      if (viewport) viewport.content = "width=" + deviceWidth + ", initial-scale=1, viewport-fit=cover";
+    }
     document.getElementById("invoicePaper").innerHTML = contents;
     document.getElementById("invoiceView").hidden = false;
     document.getElementById("appShell").hidden = true;
@@ -786,6 +791,12 @@
   }
 
   function bindEvents() {
+    window.addEventListener("orientationchange", () => {
+      if (document.getElementById("invoiceView").hidden) return;
+      const viewport = document.querySelector('meta[name="viewport"]');
+      const deviceWidth = Math.max(320, Math.round(window.screen.width || window.innerWidth));
+      if (viewport) viewport.content = "width=" + deviceWidth + ", initial-scale=1, viewport-fit=cover";
+    });
     document.getElementById("invoiceBack").addEventListener("click", () => {
       document.getElementById("invoiceView").hidden = true;
       document.getElementById("appShell").hidden = false;

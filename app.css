@@ -512,11 +512,11 @@ html[data-theme="dark"] .settings-danger { background: #2b2022; border-color: #7
 html[data-theme="dark"] .dark-mode-option { background: #2d2d2d; border-color: var(--line); }
 
 .invoice-view { min-height: 100vh; padding: 18px; background: #f2f6f6; color: #222; direction: rtl; }
-.invoice-actions { width: min(100%, 780px); margin: 0 auto 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.invoice-actions { width: 100%; max-width: 780px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .invoice-actions > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .invoice-actions button { min-height: 44px; }
-.invoice-print-help { width: min(100%, 780px); margin: 0 auto 12px; padding: 10px 12px; border-radius: 10px; background: #fbfcdc; color: #555; line-height: 1.6; }
-.invoice-paper { width: min(100%, 780px); margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 8px 26px rgba(20, 35, 45, .08); }
+.invoice-print-help { width: 100%; max-width: 780px; margin: 0 auto 12px; padding: 10px 12px; border-radius: 10px; background: #fbfcdc; color: #555; line-height: 1.6; }
+.invoice-paper { width: 100%; max-width: 780px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; box-shadow: 0 8px 26px rgba(20, 35, 45, .08); }
 .invoice-paper .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 3px solid #d7df01; }
 .invoice-paper .brand img { width: 76px; height: 62px; object-fit: contain; }
 .invoice-paper .brand h1 { margin: 0; font-size: 22px; }
