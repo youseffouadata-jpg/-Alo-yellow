@@ -104,6 +104,42 @@
   translations["حذف"] = "Delete";
   translations["حذف الحجز"] = "Delete booking";
   translations["حذف الحجز الملغي"] = "Delete cancelled booking";
+  Object.assign(translations, {
+    "سيارة صغيرة (سيدان)":"Small car (sedan)", "سيارة وسط (جيب صغير)":"Medium car (compact SUV)", "سيارة كبيرة (عائلية)":"Large family car",
+    "غسيل خارجي":"Exterior wash", "غسيل متكامل":"Full wash", "عناية بريميوم":"Premium care", "غسيل VIP داخل وخارج":"VIP interior and exterior wash",
+    "سيدان":"Sedan", "دفع رباعي":"SUV", "كبيرة":"Large", "مختص غسيل":"Car wash specialist", "كاشير / حجوزات":"Cashier / bookings", "مشرف تشغيل":"Operations supervisor",
+    "صباحية 8ص–4م":"Morning, 8 AM–4 PM", "مسائية 4م–12ص":"Evening, 4 PM–12 AM", "وردية كاملة":"Full shift", "كاملة":"Full shift",
+    "مدفوع":"Paid", "غير مدفوع":"Unpaid", "غير مسجل":"Not recorded", "غير محدد":"Not specified",
+    "خدمة سابقة":"Previous service", "الرئيسية":"Home", "ملخص تشغيل الشركة اليوم":"Today's operations overview", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها":"Create, review, invoice, or cancel bookings",
+    "إدارة بيانات الفريق وحالة العمل":"Manage team and work status", "إدارة بيانات الفريق وحالة العمل والمهام المسندة.":"Manage team profiles, availability, and assigned jobs.",
+    "إدارة الخدمات وفئات السيارات وأسعارها":"Manage services, vehicle categories, and prices", "تخصيص هوية النظام وتفضيلات التشغيل":"Customize system identity and preferences",
+    "إعداد الأسعار والخدمات":"Service and pricing settings", "خصص هوية لوحة الإدارة وتفضيلات التشغيل.":"Customize the admin panel and operating preferences.",
+    "اسمح بالنوافذ المنبثقة لفتح المستند":"Allow pop-ups to open the document", "تم نسخ تفاصيل المستند":"Document details copied", "تم نسخ تفاصيل الفاتورة":"Invoice details copied",
+    "النظام الإداري":"Admin system", "تغيير اللغة":"Change language", "أقسام النظام":"System sections", "فتح القائمة":"Open menu", "تسجيل الخروج":"Log out", "مدير":"Admin",
+    "مركز التشغيل":"Operations center", "صباح الشغل المنظم 👋":"A well-organized day 👋", "تابع حركة الحجوزات والتحصيل والفريق من مكان واحد.":"Track bookings, payments, and your team in one place.",
+    "حجوزات اليوم":"Today's bookings", "لا توجد حجوزات":"No bookings", "لا توجد حجوزات اليوم":"No bookings today", "لا توجد حجوزات مطابقة":"No matching bookings",
+    "لا توجد نتائج مطابقة":"No matching results", "لا يوجد مختصون نشطون":"No active specialists", "لا توجد مدفوعات خلال الفترة":"No payments in this period", "لا توجد بيانات خلال الفترة":"No data in this period",
+    "تحصيل اليوم":"Today's payments", "من الحجوزات المدفوعة":"From paid bookings", "الموظفون النشطون":"Active employees", "متاحون للتعيين":"Available for assignment", "محجوزة":"booked", "نشطة":"active",
+    "حالة الفريق":"Team status", "المهام النشطة الآن.":"Active jobs right now.", "في مهمة":"On a job", "متاح":"Available", "نشطون":"Active", "متاحون للعمل":"Available for work", "لديهم حجوزات نشطة":"Have active bookings", "الأعلى إنجازاً":"Top performer", "حسب الحجوزات المسجلة":"Based on recorded bookings",
+    "آخر الحجوزات وحالتها الحالية.":"Latest bookings and their current status.", "عرض الكل":"View all", "رقم الحجز":"Booking number", "العميل":"Customer", "الخدمة والسيارة":"Service and vehicle", "الموعد":"Appointment", "الموظف":"Employee", "الإجمالي":"Total", "الدفع":"Payment", "حالة الحجز":"Booking status", "الإجراءات":"Actions", "البيانات محفوظة في هذا المتصفح":"Data is saved in this browser",
+    "من تاريخ":"From date", "إلى تاريخ":"To date", "عرض التقرير":"View report", "خلال الفترة":"For this period", "حجوزات مدفوعة":"Paid bookings", "من إجمالي الحجوزات":"Of all bookings", "الإلغاءات":"Cancellations", "حجز ملغي":"Cancelled booking",
+    "توزيع الحجوزات حسب الخدمة.":"Bookings by service.", "أداء الموظفين":"Employee performance", "عدد الحجوزات وقيمة المبالغ المدفوعة.":"Booking count and paid totals.", "طرق الدفع":"Payment methods", "عدد الحجوزات والمبالغ المدفوعة لكل طريقة.":"Bookings and amounts paid by method.", "فئات السيارات":"Vehicle categories", "عدد الحجوزات حسب الفئة.":"Bookings by category.",
+    "إجمالي الفريق":"Total team", "نشطون":"Active", "في مهمة":"On a job", "تفعيل":"Activate", "إيقاف":"Pause", "نقطة الحجز":"Booking details", "حجز محفوظ":"Saved booking", "إضافة موظف جديد":"Add new employee", "تعديل الحجز":"Edit booking", "تعديل بيانات الموظف":"Edit employee details", "تصدير Excel":"Export Excel", "تصدير PDF":"Export PDF",
+    "+ إضافة حجز":"+ Add booking", "إجمالي الحجوزات":"Total bookings", "الإيرادات":"Revenue", "الخدمات":"Services", "ج.م":"EGP", "نسبة الحجوزات المدفوعة":"Paid booking rate", "ملخص مالي وتشغيلي للفترة المحددة.":"Financial and operational summary for the selected period.", "إضافة الحجوزات ومراجعتها وإصدار الفواتير أو إلغاؤها.":"Create, review, invoice, or cancel bookings.",
+    "تاريخ الحجز":"Booking date", "فاتورة الحجز":"Booking invoice", "خدمة غسيل السيارات من Allo Yellow":"Allo Yellow car wash service", "شعار Allo Yellow":"Allo Yellow logo", "ابحث بالعميل أو الهاتف أو رقم الحجز أو اللوحة":"Search by customer, phone, booking number, or plate", "ابحث بالاسم أو الهاتف أو المنطقة":"Search by name, phone, or area", "01012345678 أو +20 10 1234 5678":"01012345678 or +20 10 1234 5678", "أ ب ج ١٢٣٤":"A B C 1234", "محمد أحمد":"Mohamed Ahmed", "0 حجز":"0 bookings", "0 ج.م":"EGP 0",
+    "تُستخدم الأسعار الجديدة للحجوزات الجديدة فقط. تبقى أسعار الحجوزات السابقة محفوظة.":"New prices apply to new bookings only. Existing bookings keep their original prices.", "الخانة الفارغة تعني أن السعر لم يُعتمد بعد.":"An empty field means the price has not been set.",
+    "إدارة الخدمات وفئات السيارات وأسعارها":"Manage services, vehicle categories, and prices", "تظهر هذه الإعدادات في لوحة الإدارة لهذا المتصفح.":"These settings apply to the admin panel in this browser.",
+    "اللون الأصفر":"Yellow", "اللون الوردي":"Pink", "تفضيل التشغيل":"Default payment method", "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "حفظ الإعدادات":"Save settings", "إدارة البيانات":"Data management",
+    "حذف الحجوزات والموظفين والأسعار وفئات السيارات من هذا النظام وقاعدة البيانات السحابية.":"Delete bookings, employees, prices, and vehicle categories from this system and cloud database.", "مسح كل بيانات النظام":"Clear all system data",
+    "أهلاً بك من جديد":"Welcome back", "سجّل الدخول لإدارة الحجوزات والموظفين والتقارير اليومية.":"Sign in to manage bookings, employees, and daily reports.", "اسم المستخدم":"Username", "كلمة المرور":"Password", "دخول النظام":"Sign in", "يتم التحقق من بيانات الدخول على الخادم، وتُحفظ بيانات التشغيل في قاعدة البيانات.":"Your sign-in is verified by the server, and operational data is saved to the database.",
+    "لوحة التشغيل":"Operations panel", "واجهة العملاء":"Customer site", "حفظ سحابي":"Cloud sync", "إضافة حجز سريع":"Quick booking", "إضافة حجز":"Add booking", "+ حجز جديد":"+ New booking", "+ إضافة موظف":"+ Add employee", "إضافة فئة سيارة":"Add vehicle category", "كل الحالات":"All statuses", "كل الموظفين":"All employees", "بحث":"Search", "مسح الفلاتر":"Clear filters", "تعديل":"Edit", "إلغاء":"Cancel", "الفاتورة":"Invoice", "حفظ الحجز":"Save booking", "إلغاء الحجز":"Cancel booking", "حفظ PDF":"Save PDF",
+    "اسم العميل":"Customer name", "رقم الموبايل":"Mobile number", "رقم لوحة السيارة":"License plate", "نوع السيارة":"Vehicle type", "الخدمة":"Service", "التاريخ":"Date", "الوقت":"Time", "الموظف المسؤول":"Assigned employee", "طريقة الدفع":"Payment method", "الإجمالي المحسوب":"Calculated total", "ملاحظات":"Notes", "الاسم الكامل":"Full name", "الوظيفة":"Role", "منطقة العمل":"Work area", "الوردية":"Shift", "حالة الموظف":"Employee status", "نشط ومتاح للتعيين":"Active and available for assignment", "تأكيد الإجراء":"Confirm action", "هل تريد المتابعة؟":"Do you want to continue?", "رجوع":"Back", "تأكيد":"Confirm", "إضافة حجز جديد":"Add new booking", "بيانات العميل":"Customer details", "تفاصيل الحجز":"Booking details", "فريق العمل":"Team", "إضافة موظف":"Add employee", "إضافة موظف جديد":"Add new employee", "إغلاق":"Close",
+    "لغة الفاتورة":"Invoice language", "العربية":"Arabic", "العودة للنظام":"Back to system", "حفظ أو طباعة PDF":"Save or print PDF", "مشاركة التفاصيل":"Share details", "لحفظ الفاتورة PDF: اضغط «حفظ أو طباعة PDF»، ثم اختر حفظ كـ PDF أو حفظ في الملفات.":"To save the invoice as a PDF, choose Save or print PDF, then Save as PDF or save it to your files.",
+    "صباحية 8ص–4م":"Morning, 8 AM–4 PM", "مسائية 4م–12ص":"Evening, 4 PM–12 AM", "أي تعليمات إضافية للحجز":"Any extra booking instructions", "سعر الحجز محفوظ كما سُجل أول مرة":"The booking price is saved as originally entered", "يُحسب السعر من الإعدادات":"Price is calculated from settings",
+    "تعذر حفظ التغييرات على الخادم":"Could not save changes to the server", "تم تصدير ملف Excel":"Excel file exported", "تم تفعيل الوضع الداكن على هذا الجهاز":"Dark mode enabled on this device", "تم إيقاف الوضع الداكن على هذا الجهاز":"Dark mode disabled on this device", "تم حفظ إعدادات النظام":"System settings saved",
+    "حذف فئة السيارة وأسعارها من الخيارات الجديدة؟ الحجوزات السابقة محفوظة.":"Delete this vehicle category and its prices from new options? Existing bookings are kept.", "حذف هذه الخدمة من قائمة الأسعار؟ الحجوزات السابقة محفوظة.":"Delete this service from the price list? Existing bookings are kept.",
+    "اسم الخدمة الجديدة:":"New service name:", "هذه الخدمة موجودة بالفعل":"This service already exists", "اسم فئة السيارة:":"Vehicle category name:", "هذه الفئة موجودة بالفعل":"This category already exists", "اكتب رقمًا من 7 إلى 15 رقمًا، ويمكن إضافة مفتاح الدولة":"Enter 7 to 15 digits; you can include the country code", "لم يُحدد سعر هذه الخدمة لفئة السيارة المختارة":"No price is set for this service and vehicle category", "أكمل بيانات الحجز المطلوبة":"Complete the required booking details", "اكتب رقم موبايل مصري صحيح للموظف":"Enter a valid Egyptian mobile number for the employee", "أكمل اسم الموظف ومنطقة العمل":"Complete the employee name and work area", "تم تحديث الموظف":"Employee updated", "تمت إضافة الموظف":"Employee added", "تعذر الاتصال بالخادم، سجّل الدخول مجدداً عند عودة الاتصال.":"Could not connect to the server. Sign in again when the connection returns.", "تعذر الاتصال بالخادم. افتح التطبيق من رابط الاستضافة.":"Could not connect to the server. Open the app from its hosted URL.", "اسم المستخدم أو كلمة المرور غير صحيحة.":"Incorrect username or password.", "تعذر الاتصال بالخادم.":"Could not connect to the server.", "مرحباً":"Welcome"
+  });
 
   function applySettings() {
     document.documentElement.dataset.theme = settings.darkMode ? "dark" : "light";
@@ -118,12 +154,9 @@
     document.documentElement.dir = settings.language === "ar" ? "rtl" : "ltr";
     document.getElementById("languageToggle").textContent = settings.language === "ar" ? "English" : "العربية";
     document.getElementById("languageToggle").setAttribute("aria-label", settings.language === "ar" ? "Change language" : "تغيير اللغة");
-    document.querySelectorAll("body *").forEach(element => {
-      for (const node of element.childNodes) if (node.nodeType === Node.TEXT_NODE) {
-        const raw = node.textContent.trim();
-        if (translations[raw]) node.textContent = node.textContent.replace(raw, settings.language === "en" ? translations[raw] : Object.keys(translations).find(key => translations[key] === raw) || raw);
-      }
-    });
+    translateContent(document.body);
+    document.querySelectorAll("[data-currency-symbol]").forEach(node => { node.textContent = settings.language === "en" ? "EGP" : "ج"; });
+    updateClock();
     const nameInput = document.getElementById("systemName");
     if (nameInput && document.activeElement !== nameInput) nameInput.value = settings.name;
     const primaryInput = document.getElementById("primaryColor"); if (primaryInput) primaryInput.value = settings.primary;
@@ -131,6 +164,50 @@
     const navyInput = document.getElementById("navyColor"); if (navyInput) navyInput.value = settings.navy;
     const paymentInput = document.getElementById("defaultPayment"); if (paymentInput) paymentInput.value = settings.payment || "cash";
     const darkModeToggle = document.getElementById("darkModeToggle"); if (darkModeToggle) darkModeToggle.checked = Boolean(settings.darkMode);
+  }
+
+  function localizedText(value, language = settings.language) {
+    const text = String(value ?? "");
+    const trimmed = text.trim();
+    if (!trimmed) return text;
+    let translated = trimmed;
+    if (language === "en") translated = translations[trimmed] || trimmed;
+    else translated = Object.keys(translations).find(key => translations[key] === trimmed) || trimmed;
+    return text.replace(trimmed, translated);
+  }
+
+  function translateContent(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (["SCRIPT", "STYLE"].includes(node.parentElement?.tagName)) continue;
+      const language = node.parentElement?.closest("[lang]")?.getAttribute("lang") || settings.language;
+      const next = localizedText(node.nodeValue, language);
+      if (next !== node.nodeValue) node.nodeValue = next;
+    }
+    const elements = root.querySelectorAll ? [root, ...root.querySelectorAll("*")] : [];
+    elements.forEach(element => {
+      ["placeholder", "aria-label", "title", "alt", "data-label"].forEach(attribute => {
+        if (!element.hasAttribute?.(attribute)) return;
+        const current = element.getAttribute(attribute);
+        const language = element.closest("[lang]")?.getAttribute("lang") || settings.language;
+        const next = localizedText(current, language);
+        if (next !== current) element.setAttribute(attribute, next);
+      });
+    });
+  }
+
+  function translate(value) { return localizedText(value); }
+
+  function formatMoney(value) {
+    const amount = new Intl.NumberFormat(settings.language === "en" ? "en-EG" : "ar-EG", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+    return `${amount} ${settings.language === "en" ? "EGP" : "ج.م"}`;
+  }
+
+  function formatCount(value, singularAr, pluralAr, singularEn, pluralEn = singularEn) {
+    const amount = Number(value) || 0;
+    return `${amount} ${settings.language === "en" ? (amount === 1 ? singularEn : pluralEn) : (amount === 1 ? singularAr : pluralAr)}`;
   }
 
   function tintColor(hex) {
@@ -316,7 +393,7 @@
 
   function showToast(message) {
     const toast = document.getElementById("toast");
-    toast.textContent = message;
+    toast.textContent = localizedText(message);
     toast.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
@@ -354,7 +431,7 @@
   function formatDate(dateValue) {
     if (!dateValue) return "غير محدد";
     const date = new Date(`${dateValue}T12:00:00`);
-    return date.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
+    return date.toLocaleDateString(settings.language === "en" ? "en-GB" : "ar-EG", { day: "numeric", month: "short", year: "numeric" });
   }
 
   function updateClock() {
@@ -392,9 +469,9 @@
     document.getElementById("pageTitle").textContent = viewMeta[view][0];
     document.getElementById("pageSubtitle").textContent = viewMeta[view][1];
     document.getElementById("appShell").classList.remove("menu-open");
-    applySettings();
     if (view === "reports") renderReports();
     if (view === "pricing") renderPricing();
+    applySettings();
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -413,10 +490,11 @@
     const revenue = todayBookings.filter(isPaidBooking).reduce((sum, booking) => sum + Number(booking.total || 0), 0);
     const activeEmployees = employees.filter(employee => employee.active);
     document.getElementById("dashToday").textContent = todayBookings.length;
-    document.getElementById("dashRevenue").textContent = `${revenue} ج.م`;
+    document.getElementById("dashRevenue").textContent = formatMoney(revenue);
     document.getElementById("dashEmployees").textContent = activeEmployees.length;
-    document.getElementById("dashTodayHint").textContent = todayBookings.length ? `${todayBookings.filter(item => item.status === "booked").length} محجوزة` : "لا توجد حجوزات";
-    document.getElementById("dashEmployeesHint").textContent = `${activeEmployees.filter(item => item.role === "washer" && activeJobs(item.id) === 0).length} متاحون للتعيين`;
+    const bookedToday = todayBookings.filter(item => item.status === "booked").length;
+    document.getElementById("dashTodayHint").textContent = todayBookings.length ? formatCount(bookedToday, "حجز محجوز", "حجوزات محجوزة", "booked booking", "booked bookings") : "لا توجد حجوزات";
+    document.getElementById("dashEmployeesHint").textContent = formatCount(activeEmployees.filter(item => item.role === "washer" && activeJobs(item.id) === 0).length, "متاح للتعيين", "متاحون للتعيين", "available for assignment");
 
     const dashboardList = document.getElementById("dashboardBookings");
     const latest = [...todayBookings].sort((a, b) => a.time.localeCompare(b.time)).slice(0, 6);
@@ -431,7 +509,7 @@
     const washers = employees.filter(employee => employee.active && employee.role === "washer");
     teamList.innerHTML = washers.length ? washers.map(employee => {
       const jobs = activeJobs(employee.id);
-      return `<div class="compact-row"><span class="team-avatar">${escapeHtml(employee.name.charAt(0))}</span><span><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.zone)} · ${shiftLabels[employee.shift]}</small></span><span class="compact-meta"><b>${jobs ? "في مهمة" : "متاح"}</b><small>${jobs} نشطة</small></span></div>`;
+      return `<div class="compact-row"><span class="team-avatar">${escapeHtml(employee.name.charAt(0))}</span><span><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.zone)} · ${shiftLabels[employee.shift]}</small></span><span class="compact-meta"><b>${jobs ? "في مهمة" : "متاح"}</b><small>${formatCount(jobs, "حجز نشط", "حجوزات نشطة", "active job", "active jobs")}</small></span></div>`;
     }).join("") : '<div class="empty-box">لا يوجد مختصون نشطون</div>';
   }
 
@@ -446,7 +524,7 @@
   function renderBookings() {
     const body = document.getElementById("bookingsTableBody");
     const visible = bookings.filter(bookingMatchesFilters).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
-    document.getElementById("bookingsCount").textContent = `${visible.length} حجز`;
+    document.getElementById("bookingsCount").textContent = formatCount(visible.length, "حجز", "حجوزات", "booking", "bookings");
     if (!visible.length) {
       body.innerHTML = '<tr><td colspan="10"><div class="empty-box">لا توجد حجوزات مطابقة</div></td></tr>';
       return;
@@ -459,7 +537,7 @@
         <td data-label="الخدمة والسيارة"><span class="cell-main">${escapeHtml(booking.serviceName)}</span><span class="cell-sub">${escapeHtml(booking.vehicle)}</span></td>
         <td data-label="الموعد"><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(booking.time)}</span></td>
         <td data-label="الموظف"><span class="cell-main">${escapeHtml(employeeName(booking.employeeId))}</span></td>
-        <td data-label="الإجمالي"><span class="cell-main">${Number(booking.total) || 0} ج.م</span></td>
+        <td data-label="الإجمالي"><span class="cell-main">${formatMoney(booking.total)}</span></td>
         <td data-label="طريقة الدفع">${escapeHtml(paymentLabels[booking.payment] || "غير محدد")}</td>
         <td data-label="الدفع">${escapeHtml(paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown)}</td>
         <td data-label="حالة الحجز"><span class="status-pill status-${booking.status}">${statusLabels[booking.status] || "محجوز"}</span></td>
@@ -486,7 +564,7 @@
       const completed = completedJobs(employee.id);
       return `<article class="employee-card" data-employee-id="${escapeHtml(employee.id)}">
         <div class="employee-card-head"><span class="employee-avatar">${escapeHtml(employee.name.charAt(0))}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.id)} · ${roleLabels[employee.role]}</small></div></div>
-        <div class="employee-info"><span>الهاتف<b>${escapeHtml(employee.phone)}</b></span><span>المنطقة<b>${escapeHtml(employee.zone)}</b></span><span>الوردية<b>${shiftLabels[employee.shift]}</b></span><span>الإنجاز<b>${completed.length} حجز</b></span></div>
+        <div class="employee-info"><span>الهاتف<b>${escapeHtml(employee.phone)}</b></span><span>المنطقة<b>${escapeHtml(employee.zone)}</b></span><span>الوردية<b>${shiftLabels[employee.shift]}</b></span><span>الإنجاز<b>${formatCount(completed.length, "حجز", "حجوزات", "booking", "bookings")}</b></span></div>
         <div class="employee-card-foot"><span class="employee-state ${employee.active ? "active" : "inactive"}">${employee.active ? "نشط" : "موقوف"}</span><div class="employee-card-actions"><button class="row-action" type="button" data-employee-action="edit">تعديل</button><button class="row-action ${employee.active ? "danger" : "primary"}" type="button" data-employee-action="toggle">${employee.active ? "إيقاف" : "تفعيل"}</button></div></div>
       </article>`;
     }).join("") : '<div class="empty-box">لا توجد نتائج مطابقة</div>';
@@ -513,7 +591,7 @@
     const revenue = paid.reduce((sum, booking) => sum + Number(booking.total || 0), 0);
     const completion = source.length ? Math.round((paid.length / source.length) * 100) : 0;
     document.getElementById("reportBookings").textContent = source.length;
-    document.getElementById("reportRevenue").textContent = `${revenue} ج.م`;
+    document.getElementById("reportRevenue").textContent = formatMoney(revenue);
     document.getElementById("reportCompletion").textContent = `${completion}%`;
     document.getElementById("reportCancelled").textContent = cancelled.length;
 
@@ -537,13 +615,13 @@
       const item = byPayment.get(name) || { count: 0, revenue: 0 };
       item.count += 1; item.revenue += Number(booking.total || 0); byPayment.set(name, item);
     });
-    document.getElementById("paymentReport").innerHTML = [...byPayment].map(([name, item]) => `<div class="performance-row"><span class="team-avatar">ج</span><span><strong>${escapeHtml(name)}</strong><small>${item.count} حجز مدفوع</small></span><b>${item.revenue} ج.م</b></div>`).join("") || '<div class="empty-box">لا توجد مدفوعات خلال الفترة</div>';
+    document.getElementById("paymentReport").innerHTML = [...byPayment].map(([name, item]) => `<div class="performance-row"><span class="team-avatar">${settings.language === "en" ? "EGP" : "ج"}</span><span><strong>${escapeHtml(name)}</strong><small>${formatCount(item.count, "حجز مدفوع", "حجوزات مدفوعة", "paid booking", "paid bookings")}</small></span><b>${formatMoney(item.revenue)}</b></div>`).join("") || '<div class="empty-box">لا توجد مدفوعات خلال الفترة</div>';
 
     const performance = employees.map(employee => {
       const jobs = paid.filter(booking => booking.employeeId === employee.id);
       return { employee, count: jobs.length, revenue: jobs.reduce((sum, booking) => sum + Number(booking.total || 0), 0) };
     }).sort((a, b) => b.count - a.count);
-    document.getElementById("employeeReport").innerHTML = performance.map(item => `<div class="performance-row"><span class="team-avatar">${escapeHtml(item.employee.name.charAt(0))}</span><span><strong>${escapeHtml(item.employee.name)}</strong><small>${item.count} حجز مدفوع</small></span><b>${item.revenue} ج.م</b></div>`).join("");
+    document.getElementById("employeeReport").innerHTML = performance.map(item => `<div class="performance-row"><span class="team-avatar">${escapeHtml(item.employee.name.charAt(0))}</span><span><strong>${escapeHtml(item.employee.name)}</strong><small>${formatCount(item.count, "حجز مدفوع", "حجوزات مدفوعة", "paid booking", "paid bookings")}</small></span><b>${formatMoney(item.revenue)}</b></div>`).join("");
   }
 
   function renderBars(elementId, entries) {
@@ -580,7 +658,8 @@
     head.innerHTML = `<tr><th>الخدمة</th>${categories.map(category => `<th><input aria-label="اسم فئة السيارة" data-category-name="${escapeHtml(category.id)}" value="${escapeHtml(category.name)}"><button class="row-action danger" type="button" data-remove-category="${escapeHtml(category.id)}">حذف</button></th>`).join("")}<th>إدارة</th></tr>`;
     body.innerHTML = services.map(service => `<tr><td><input aria-label="اسم الخدمة" data-service-name="${escapeHtml(service.id)}" value="${escapeHtml(service.name)}"></td>${categories.map(category => {
       const price = configuredPrice(service.id, category.id);
-      return `<td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="سعر ${escapeHtml(service.name)} - ${escapeHtml(category.name)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="غير محدد"></td>`;
+      const priceLabel = settings.language === "en" ? `Price ${translations[service.name] || service.name} - ${translations[category.name] || category.name}` : `سعر ${service.name} - ${category.name}`;
+      return `<td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(priceLabel)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="غير محدد"></td>`;
     }).join("")}<td><button class="row-action danger" type="button" data-remove-service="${escapeHtml(service.id)}">حذف</button></td></tr>`).join("");
   }
 
@@ -642,9 +721,9 @@
   }
 
   function confirmAction(title, message, buttonLabel, callback) {
-    document.getElementById("confirmTitle").textContent = title;
-    document.getElementById("confirmMessage").textContent = message;
-    document.getElementById("confirmYes").textContent = buttonLabel;
+    document.getElementById("confirmTitle").textContent = localizedText(title);
+    document.getElementById("confirmMessage").textContent = localizedText(message);
+    document.getElementById("confirmYes").textContent = localizedText(buttonLabel);
     confirmCallback = callback;
     openModal("confirmModal");
   }
@@ -656,7 +735,7 @@
     booking.updatedAt = new Date().toISOString();
     writeStore(STORAGE.bookings, bookings);
     renderAll();
-    showToast(`تم تحديث الحجز ${id} إلى ${statusLabels[status]}`);
+    showToast(settings.language === "en" ? `Booking ${id} updated to ${localizedText(statusLabels[status], "en")}` : `تم تحديث الحجز ${id} إلى ${statusLabels[status]}`);
   }
 
   function deleteCancelledBooking(id) {
@@ -667,7 +746,7 @@
     bookings = bookings.filter(item => item.id !== id);
     writeStore(STORAGE.bookings, bookings);
     renderAll();
-    showToast(`تم حذف الحجز ${id}`);
+    showToast(settings.language === "en" ? `Booking ${id} deleted` : `تم حذف الحجز ${id}`);
   }
 
   function nextBookingId() {
@@ -724,8 +803,18 @@
     return concatBytes([...locals,central,end]);
   }
   function reportRows() {
-    const d=reportData(), from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
-    return { d, rows: [
+    const d=reportData(), from=document.getElementById("reportFrom").value || localDate(-30), to=document.getElementById("reportTo").value || localDate();
+    const english = settings.language === "en";
+    const fromLabel = english ? new Date(from + "T12:00:00").toLocaleDateString("en-GB") : from;
+    const toLabel = english ? new Date(to + "T12:00:00").toLocaleDateString("en-GB") : to;
+    return { d, rows: english ? [
+      [settings.name,"Bookings report","From " + fromLabel,"To " + toLabel],[],["Metric","Value"],
+      ["Total bookings",d.source.length],["Paid revenue (EGP)",d.revenue],["Cancelled bookings",d.cancelled.length],
+      ["Recorded payments",d.paid.length],[],["Payment method","Paid bookings","Revenue (EGP)"],
+      ...d.payments.map(x=>[translate(x.name),x.count,x.amount]),[],["Services","Bookings"],...d.services.map(x=>[translate(x.name),x.count]),
+      [],["Vehicle categories","Bookings"],...d.vehicles.map(x=>[translate(x.name),x.count]),[],
+      ["Employee performance","Paid bookings","Revenue (EGP)"],...d.employees.map(x=>[x.name,x.count,x.amount])
+    ] : [
       [settings.name,"تقرير الحجوزات","من "+from,"إلى "+to],[],["المؤشر","القيمة"],
       ["إجمالي الحجوزات",d.source.length],["الإيرادات المدفوعة (ج.م)",d.revenue],["الحجوزات الملغاة",d.cancelled.length],
       ["عدد المدفوعات المسجلة",d.paid.length],[],["طرق الدفع","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],
@@ -745,11 +834,11 @@
       const ref=colName(ci+1)+(ri+1);
       return typeof val==="number" ? "<c r=\""+ref+"\"><v>"+val+"</v></c>" : "<c r=\""+ref+"\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"+xmlEscape(val)+"</t></is></c>";
     }).join("")+"</row>").join("");
-    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetData>'+sheetRows+'</sheetData></worksheet>';
+    const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="'+(settings.language === "ar" ? "1" : "0")+'" workbookViewId="0"/></sheetViews><sheetData>'+sheetRows+'</sheetData></worksheet>';
     const files=[
       ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
       ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-      ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="تقرير" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+(settings.language === "en" ? "Report" : "تقرير")+'" sheetId="1" r:id="rId1"/></sheets></workbook>'],
       ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
       ["xl/worksheets/sheet1.xml",sheet]
     ];
@@ -759,11 +848,16 @@
   function printableDocument(title, contents, shareText, actionsHtml = "") {
     const popup=window.open("","_blank");
     if(!popup){showToast("اسمح بالنوافذ المنبثقة لفتح المستند");return;}
+    const english = settings.language === "en";
+    const direction = english ? "ltr" : "rtl";
+    const printActions = english
+      ? '<div class="actions"><button onclick="window.print()">Print / save PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">Share details</button></div>'
+      : '<div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">مشاركة التفاصيل</button></div>';
     popup.document.open();
-    popup.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+escapeHtml(title)+'</title><style>'+
-      '*{box-sizing:border-box}html{width:100%;min-width:320px;font-family:Montserrat,"Noto Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif}body{width:100%;min-width:320px;color:#222;margin:0;padding:24px;background:#fff;direction:rtl;-webkit-text-size-adjust:100%;font-size:16px}h1,h2{margin:0 0 16px;color:#222}h1{font-size:24px}.brand{display:flex;align-items:center;gap:12px;border-bottom:3px solid #d7df01;padding-bottom:14px;margin-bottom:20px}.brand img{width:80px;height:64px;object-fit:contain}.brand h1{margin:0}.brand-copy{flex:1}table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed}th,td{border:1px solid #e5e5e5;padding:10px;text-align:right;vertical-align:top;overflow-wrap:anywhere}th{background:#f5f5f5;width:36%}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 auto 14px;max-width:780px}.actions button{min-height:44px;padding:11px 17px;border:0;border-radius:8px;background:#e6007e;color:#fff;font-weight:bold;cursor:pointer}.print-help{max-width:780px;margin:0 auto 18px;padding:12px;background:#fbfcdc;border-radius:8px;line-height:1.7}.paper{width:100%;max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#e6007e}.muted{color:#6b7280}@page{size:A4 portrait;margin:14mm}@media print{html,body{width:100%!important;min-width:0!important}body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,.print-help{display:none}.paper{max-width:none}tr,.brand,.amount{break-inside:avoid;page-break-inside:avoid}}@media(max-width:600px){body{padding:12px}th,td{padding:8px 6px;font-size:15px}.brand{gap:9px;margin-bottom:16px}.brand img{width:68px;height:58px}.actions button{flex:1}}'+
-      '</style></head><body>'+(actionsHtml || '<div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><button id="shareButton" data-title="'+escapeHtml(title)+'" data-share="'+escapeHtml(shareText)+'">مشاركة التفاصيل</button></div>')+'<main class="paper">'+contents+'</main><script>'+
-      'document.getElementById("shareButton").addEventListener("click",async(event)=>{const b=event.currentTarget,text=b.dataset.share,title=b.dataset.title;try{if(navigator.share)await navigator.share({title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("تم نسخ تفاصيل المستند")}}catch(e){}});</scr'+'ipt></body></html>');
+    popup.document.write('<!doctype html><html lang="'+(english?"en":"ar")+'" dir="'+direction+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+escapeHtml(title)+'</title><style>'+
+      '*{box-sizing:border-box}html{width:100%;min-width:320px;font-family:Montserrat,"Noto Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif}body{width:100%;min-width:320px;color:#222;margin:0;padding:24px;background:#fff;direction:'+direction+';-webkit-text-size-adjust:100%;font-size:16px}h1,h2{margin:0 0 16px;color:#222}h1{font-size:24px}.brand{display:flex;align-items:center;gap:12px;border-bottom:3px solid #d7df01;padding-bottom:14px;margin-bottom:20px}.brand img{width:80px;height:64px;object-fit:contain}.brand h1{margin:0}.brand-copy{flex:1}table{width:100%;border-collapse:collapse;margin:14px 0 22px;table-layout:fixed}th,td{border:1px solid #e5e5e5;padding:10px;text-align:'+ (english ? "left" : "right") + ';vertical-align:top;overflow-wrap:anywhere}th{background:#f5f5f5;width:36%}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 auto 14px;max-width:780px}.actions button{min-height:44px;padding:11px 17px;border:0;border-radius:8px;background:#e6007e;color:#fff;font-weight:bold;cursor:pointer}.print-help{max-width:780px;margin:0 auto 18px;padding:12px;background:#fbfcdc;border-radius:8px;line-height:1.7}.paper{width:100%;max-width:780px;margin:auto}.amount{font-size:25px;font-weight:bold;color:#e6007e}.muted{color:#6b7280}@page{size:A4 portrait;margin:14mm}@media print{html,body{width:100%!important;min-width:0!important}body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,.print-help{display:none}.paper{max-width:none}tr,.brand,.amount{break-inside:avoid;page-break-inside:avoid}}@media(max-width:600px){body{padding:12px}th,td{padding:8px 6px;font-size:15px}.brand{gap:9px;margin-bottom:16px}.brand img{width:68px;height:58px}.actions button{flex:1}}'+
+      '</style></head><body>'+(actionsHtml || printActions)+'<main class="paper">'+contents+'</main><script>'+
+      'document.getElementById("shareButton").addEventListener("click",async(event)=>{const b=event.currentTarget,text=b.dataset.share,title=b.dataset.title;try{if(navigator.share)await navigator.share({title,text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert("'+(english?"Document details copied":"تم نسخ تفاصيل المستند")+'")}}catch(e){}});</scr'+'ipt></body></html>');
     popup.document.close();
     const mobileInvoice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (mobileInvoice) {
@@ -786,14 +880,7 @@
     const labels = english
       ? ["Booking number", "Customer", "Phone", "License plate", "Vehicle category", "Service", "Appointment", "Payment method", "Payment status"]
       : ["رقم الحجز", "العميل", "الهاتف", "لوحة السيارة", "فئة السيارة", "الخدمة", "موعد الحجز", "طريقة الدفع", "حالة الدفع"];
-    const valueTranslations = {
-      "سيدان":"Sedan", "دفع رباعي":"SUV", "كبيرة":"Large", "سيارة صغيرة (سيدان)":"Small car (sedan)",
-      "سيارة وسط (جيب صغير)":"Medium car (compact SUV)", "سيارة كبيرة (عائلية)":"Large family car",
-      "غسيل خارجي":"Exterior wash", "غسيل متكامل":"Full wash", "عناية بريميوم":"Premium care", "غسيل VIP داخل وخارج":"VIP interior and exterior wash",
-      "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "غير محدد":"Not specified",
-      "مدفوع":"Paid", "غير مدفوع":"Unpaid", "غير مسجل":"Not recorded", "محجوز":"Booked", "ملغي":"Cancelled"
-    };
-    const translateValue = value => english ? (valueTranslations[value] || value) : value;
+    const translateValue = value => english ? (translations[value] || value) : value;
     const date = b.date ? new Date(`${b.date}T12:00:00`).toLocaleDateString(english ? "en-GB" : "ar-EG", { day: "numeric", month: "long", year: "numeric" }) : "—";
     const rows = [
       [labels[0], b.id], [labels[1], b.customer], [labels[2], b.phone], [labels[3], b.plate],
@@ -845,8 +932,15 @@
     const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
     const rows=result.rows.map((row,i)=>"<tr>"+row.map(v=>i===0?"<th>"+escapeHtml(v)+"</th>":"<td>"+escapeHtml(v)+"</td>").join("")+"</tr>").join("");
     const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
-    const contents='<header class="brand"><img src="'+escapeHtml(logoSrc)+'" alt=""><div class="brand-copy"><h1>'+escapeHtml(settings.name)+'</h1><div>تقرير الحجوزات من '+escapeHtml(from)+' إلى '+escapeHtml(to)+'</div></div></header><table><tbody>'+rows+'</tbody></table>';
-    printableDocument("تقرير "+settings.name,contents,"تقرير "+settings.name+": "+d.source.length+" حجز، الإيرادات المدفوعة "+d.revenue+" جنيه، الملغاة "+d.cancelled.length);
+    const english = settings.language === "en";
+    const fromLabel = english ? new Date(from + "T12:00:00").toLocaleDateString("en-GB") : from;
+    const toLabel = english ? new Date(to + "T12:00:00").toLocaleDateString("en-GB") : to;
+    const range = english ? "Bookings report from " + fromLabel + " to " + toLabel : "تقرير الحجوزات من " + fromLabel + " إلى " + toLabel;
+    const contents='<header class="brand"><img src="'+escapeHtml(logoSrc)+'" alt=""><div class="brand-copy"><h1>'+escapeHtml(settings.name)+'</h1><div>'+escapeHtml(range)+'</div></div></header><table><tbody>'+rows+'</tbody></table>';
+    const summary = english
+      ? `${settings.name}: ${d.source.length} bookings, paid revenue ${formatMoney(d.revenue)}, ${d.cancelled.length} cancelled.`
+      : `تقرير ${settings.name}: ${d.source.length} حجز، الإيرادات المدفوعة ${d.revenue} جنيه، الملغاة ${d.cancelled.length}`;
+    printableDocument(english ? settings.name + " report" : "تقرير " + settings.name, contents, summary);
   }
 
   function bindEvents() {
@@ -936,7 +1030,7 @@
         activeView = "dashboard";
         applySession();
         renderAll();
-        showToast("مرحباً " + result.user.name);
+      showToast(settings.language === "en" ? "Welcome " + result.user.name : "مرحباً " + result.user.name);
       } catch {
         error.textContent = "تعذر الاتصال بالخادم. افتح التطبيق من رابط الاستضافة.";
       } finally {
@@ -974,7 +1068,7 @@
     });
     document.getElementById("pricingTableHead").addEventListener("click", event => {
       const button = event.target.closest("[data-remove-category]");
-      if (!button || categories.length < 2 || !window.confirm("حذف فئة السيارة وأسعارها من الخيارات الجديدة؟ الحجوزات السابقة محفوظة.")) return;
+      if (!button || categories.length < 2 || !window.confirm(translate("حذف فئة السيارة وأسعارها من الخيارات الجديدة؟ الحجوزات السابقة محفوظة."))) return;
       const id = button.dataset.removeCategory;
       pricing.categories = categories.filter(category => category.id !== id);
       categories = pricing.categories;
@@ -1001,14 +1095,14 @@
       const button = event.target.closest("[data-remove-service]");
       if (!button) return;
       const id = button.dataset.removeService;
-      if (services.length < 2 || !window.confirm("حذف هذه الخدمة من قائمة الأسعار؟ الحجوزات السابقة محفوظة.")) return;
+      if (services.length < 2 || !window.confirm(translate("حذف هذه الخدمة من قائمة الأسعار؟ الحجوزات السابقة محفوظة."))) return;
       pricing.services = services.filter(service => service.id !== id);
       delete pricing.prices[id];
       services = pricing.services;
       savePricing(); renderPricing(); populateBookingOptions(); renderReports();
     });
     document.getElementById("addServiceButton").addEventListener("click", () => {
-      const name = window.prompt("اسم الخدمة الجديدة:");
+      const name = window.prompt(translate("اسم الخدمة الجديدة:"));
       if (!name?.trim()) return;
       const id = normalizedId(name);
       if (services.some(service => service.id === id)) { showToast("هذه الخدمة موجودة بالفعل"); return; }
@@ -1017,7 +1111,7 @@
       services = pricing.services; savePricing(); renderPricing(); populateBookingOptions();
     });
     document.getElementById("addVehicleButton").addEventListener("click", () => {
-      const name = window.prompt("اسم فئة السيارة:");
+      const name = window.prompt(translate("اسم فئة السيارة:"));
       if (!name?.trim()) return;
       const id = normalizedId(name);
       if (categories.some(category => category.id === id)) { showToast("هذه الفئة موجودة بالفعل"); return; }
@@ -1079,7 +1173,7 @@
       closeModal("bookingModal");
       renderAll();
       switchView("bookings");
-      showToast(existing ? `تم تعديل الحجز ${record.id}` : `تم إنشاء الحجز ${record.id}`);
+    showToast(settings.language === "en" ? (existing ? "Booking " + record.id + " updated" : "Booking " + record.id + " created") : (existing ? `تم تعديل الحجز ${record.id}` : `تم إنشاء الحجز ${record.id}`));
     });
 
     document.getElementById("bookingsTableBody").addEventListener("click", event => {
@@ -1090,7 +1184,12 @@
       const action = button.dataset.bookingAction;
       if (action === "edit") openBookingForm(id);
       if (action === "invoice") openInvoice(id);
-      if (action === "cancel") confirmAction("إلغاء الحجز", `سيتم إلغاء الحجز ${id} مع الاحتفاظ به في التقارير.`, "إلغاء الحجز", () => updateBookingStatus(id, "cancelled"));
+      if (action === "cancel") confirmAction(
+        settings.language === "en" ? "Cancel booking" : "إلغاء الحجز",
+        settings.language === "en" ? `Booking ${id} will be cancelled and kept in reports.` : `سيتم إلغاء الحجز ${id} مع الاحتفاظ به في التقارير.`,
+        settings.language === "en" ? "Cancel booking" : "إلغاء الحجز",
+        () => updateBookingStatus(id, "cancelled")
+      );
       if (action === "restore") updateBookingStatus(id, "booked");
       if (action === "delete") confirmAction(
         settings.language === "ar" ? "حذف الحجز الملغي" : "Delete cancelled booking",
@@ -1132,7 +1231,7 @@
       writeStore(STORAGE.employees, employees);
       closeModal("employeeModal");
       renderAll();
-      showToast(existing ? "تم تحديث الموظف" : "تمت إضافة الموظف");
+      showToast(settings.language === "en" ? (existing ? "Employee updated" : "Employee added") : (existing ? "تم تحديث الموظف" : "تمت إضافة الموظف"));
     });
 
     document.getElementById("employeeGrid").addEventListener("click", event => {
@@ -1144,11 +1243,15 @@
       if (button.dataset.employeeAction === "edit") openEmployeeForm(employee.id);
       if (button.dataset.employeeAction === "toggle") {
         const next = !employee.active;
-        confirmAction(next ? "تفعيل الموظف" : "إيقاف الموظف", `${next ? "تفعيل" : "إيقاف"} حساب ${employee.name} للتعيين؟`, next ? "تفعيل" : "إيقاف", () => {
+        confirmAction(
+          settings.language === "en" ? (next ? "Activate employee" : "Pause employee") : (next ? "تفعيل الموظف" : "إيقاف الموظف"),
+          settings.language === "en" ? `${next ? "Activate" : "Pause"} ${employee.name}'s account for assignments?` : `${next ? "تفعيل" : "إيقاف"} حساب ${employee.name} للتعيين؟`,
+          settings.language === "en" ? (next ? "Activate" : "Pause") : (next ? "تفعيل" : "إيقاف"),
+          () => {
           employee.active = next;
           writeStore(STORAGE.employees, employees);
           renderAll();
-          showToast(`تم ${next ? "تفعيل" : "إيقاف"} الموظف`);
+          showToast(settings.language === "en" ? "Employee " + (next ? "activated" : "paused") : `تم ${next ? "تفعيل" : "إيقاف"} الموظف`);
         });
       }
     });
@@ -1178,6 +1281,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const localeObserver = new MutationObserver(() => translateContent(document.body));
+    localeObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title", "alt", "data-label"] });
     document.getElementById("reportFrom").value = localDate(-30);
     document.getElementById("reportTo").value = localDate();
     updateClock();
