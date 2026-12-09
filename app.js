@@ -7,6 +7,7 @@
     pricing: "aloYellowAdminSystem.pricing.v1"
   };
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
+  const DELETED_BOOKINGS_KEY = "aloYellowAdminSystem.deletedBookings.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
   const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
   const defaultSettings = { name: "Allo Yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar", darkMode: false };
@@ -99,6 +100,10 @@
     "الوضع الداكن":"Dark mode", "تشغيله على هذا الجهاز فقط":"Use dark mode on this device only",
     "لوحة التشغيل":"Operations", "واجهة العملاء":"Customer site", "فتح الموقع":"Open website", "ملخص الحجوزات والتحصيل اليوم":"Today's bookings and payments", "مركز التشغيل":"Operations center", "صباح الشغل المنظم 👋":"A well organized day 👋", "تابع حركة الحجوزات والتحصيل والفريق من مكان واحد.":"Track bookings, payments, and your team in one place.", "إضافة حجز سريع":"Quick booking", "حجوزات اليوم":"Today's bookings", "تحصيل اليوم":"Today's payments", "الموظفون النشطون":"Active employees", "حالة الفريق":"Team status", "المهام النشطة الآن.":"Active jobs right now.", "الإدارة":"Manage", "عرض الكل":"View all", "الحجوزات":"Bookings", "آخر الحجوزات وحالتها الحالية.":"Recent bookings and their status.", "لا توجد حجوزات":"No bookings", "غير معيّن":"Unassigned", "إضافة حجز":"Add booking", "إدارة بيانات الفريق وحالة العمل والمهام المسندة.":"Manage team profiles, availability, and assigned jobs.", "+ إضافة موظف":"+ Add employee", "التقارير":"Reports", "الأسعار والخدمات":"Services & pricing", "إضافة فئة سيارة":"Add vehicle category", "كل الحالات":"All statuses", "محجوز":"Booked", "ملغي":"Cancelled", "كل الموظفين":"All employees", "نشط":"Active", "موقوف":"Inactive", "بحث":"Search", "مسح الفلاتر":"Clear filters", "تعديل":"Edit", "إلغاء":"Cancel", "الفاتورة":"Invoice", "حفظ الحجز":"Save booking", "إلغاء الحجز":"Cancel booking", "إضافة موظف":"Add employee", "حفظ الموظف":"Save employee", "اسم العميل":"Customer name", "رقم الموبايل":"Mobile number", "رقم لوحة السيارة":"License plate", "نوع السيارة":"Vehicle type", "الخدمة":"Service", "التاريخ":"Date", "الوقت":"Time", "الموظف المسؤول":"Assigned employee", "طريقة الدفع":"Payment method", "الإجمالي المحسوب":"Calculated total", "ملاحظات":"Notes", "الاسم الكامل":"Full name", "الوظيفة":"Role", "منطقة العمل":"Work area", "الوردية":"Shift", "حالة الموظف":"Employee status", "تأكيد الإجراء":"Confirm action", "هل تريد المتابعة؟":"Do you want to continue?", "رجوع":"Go back", "تأكيد":"Confirm", "الرئيسية":"Home", "المؤشرات المالية والتشغيلية":"Financial and operational metrics"
   };
+  translations["استعادة"] = "Restore";
+  translations["حذف"] = "Delete";
+  translations["حذف الحجز"] = "Delete booking";
+  translations["حذف الحجز الملغي"] = "Delete cancelled booking";
 
   function applySettings() {
     document.documentElement.dataset.theme = settings.darkMode ? "dark" : "light";
@@ -152,6 +157,7 @@
   let syncQueue = Promise.resolve();
   let employees = readStore(STORAGE.employees, defaultEmployees);
   let bookings = migrateBookings(readStore(STORAGE.bookings, createSeedBookings()));
+  let deletedBookingIds = new Set(readStore(DELETED_BOOKINGS_KEY, []).filter(id => typeof id === "string"));
   let activeView = "dashboard";
   let confirmCallback = null;
   let toastTimer = 0;
@@ -229,7 +235,7 @@
     }});
   }
 
-  function appState() { return { bookings, employees, pricing }; }
+  function appState() { return { bookings, employees, pricing, deletedBookingIds: [...deletedBookingIds] }; }
 
   function scheduleRemoteSync() {
     if (!session?.token || !remoteReady) return;
@@ -253,9 +259,10 @@
     localStorage.removeItem(CLEAR_PENDING_KEY);
   }
 
-  function mergeById(remoteRows, localRows) {
-    const merged = new Map((remoteRows || []).map(row => [row.id, row]));
-    (localRows || []).forEach(row => { if (!merged.has(row.id)) merged.set(row.id, row); });
+  function mergeById(remoteRows, localRows, excludedIds = []) {
+    const excluded = new Set(excludedIds);
+    const merged = new Map((remoteRows || []).filter(row => !excluded.has(row.id)).map(row => [row.id, row]));
+    (localRows || []).filter(row => !excluded.has(row.id)).forEach(row => { if (!merged.has(row.id)) merged.set(row.id, row); });
     return [...merged.values()];
   }
 
@@ -275,7 +282,9 @@
       localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
       remoteReady = true; scheduleRemoteSync(); return;
     }
-    bookings = mergeById(remote.bookings, local.bookings);
+    deletedBookingIds = new Set([...deletedBookingIds, ...(Array.isArray(remote.deletedBookingIds) ? remote.deletedBookingIds : [])]);
+    localStorage.setItem(DELETED_BOOKINGS_KEY, JSON.stringify([...deletedBookingIds]));
+    bookings = mergeById(remote.bookings, local.bookings, [...deletedBookingIds]);
     employees = mergeById(remote.employees, local.employees);
     if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
     else pricing = restoreVehicleCategories(remote.pricing || local.pricing);
@@ -442,7 +451,7 @@
       return;
     }
     body.innerHTML = visible.map(booking => {
-      const canCancel = booking.status !== "cancelled";
+      const cancelled = booking.status === "cancelled";
       return `<tr data-booking-id="${escapeHtml(booking.id)}">
         <td data-label="رقم الحجز"><span class="booking-id">${escapeHtml(booking.id)}</span></td>
         <td data-label="العميل"><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(booking.phone)}<br>${escapeHtml(booking.plate)}</span></td>
@@ -456,7 +465,9 @@
         <td data-label="الإجراءات"><div class="row-actions">
           <button class="row-action primary" type="button" data-booking-action="invoice">حفظ PDF</button>
           <button class="row-action" type="button" data-booking-action="edit">تعديل</button>
-          ${canCancel ? '<button class="row-action danger" type="button" data-booking-action="cancel">إلغاء</button>' : ""}
+          ${cancelled
+            ? '<button class="row-action" type="button" data-booking-action="restore">استعادة</button><button class="row-action danger" type="button" data-booking-action="delete">حذف</button>'
+            : '<button class="row-action danger" type="button" data-booking-action="cancel">إلغاء</button>'}
         </div></td>
       </tr>`;
     }).join("");
@@ -645,6 +656,17 @@
     writeStore(STORAGE.bookings, bookings);
     renderAll();
     showToast(`تم تحديث الحجز ${id} إلى ${statusLabels[status]}`);
+  }
+
+  function deleteCancelledBooking(id) {
+    const booking = bookingById(id);
+    if (!booking || booking.status !== "cancelled") return;
+    deletedBookingIds.add(id);
+    localStorage.setItem(DELETED_BOOKINGS_KEY, JSON.stringify([...deletedBookingIds]));
+    bookings = bookings.filter(item => item.id !== id);
+    writeStore(STORAGE.bookings, bookings);
+    renderAll();
+    showToast(`تم حذف الحجز ${id}`);
   }
 
   function nextBookingId() {
@@ -1028,6 +1050,13 @@
       if (action === "edit") openBookingForm(id);
       if (action === "invoice") openInvoice(id);
       if (action === "cancel") confirmAction("إلغاء الحجز", `سيتم إلغاء الحجز ${id} مع الاحتفاظ به في التقارير.`, "إلغاء الحجز", () => updateBookingStatus(id, "cancelled"));
+      if (action === "restore") updateBookingStatus(id, "booked");
+      if (action === "delete") confirmAction(
+        settings.language === "ar" ? "حذف الحجز الملغي" : "Delete cancelled booking",
+        settings.language === "ar" ? `سيتم حذف الحجز ${id} نهائيًا من القائمة والتقارير.` : `Booking ${id} will be permanently removed from the list and reports.`,
+        settings.language === "ar" ? "حذف الحجز" : "Delete booking",
+        () => deleteCancelledBooking(id)
+      );
     });
 
     ["bookingSearch", "bookingStatusFilter", "bookingDateFilter"].forEach(id => document.getElementById(id).addEventListener(id === "bookingSearch" ? "input" : "change", renderBookings));
@@ -1097,7 +1126,8 @@
     });
 
     window.addEventListener("storage", event => {
-      if (event.key === STORAGE.bookings) bookings = readStore(STORAGE.bookings, createSeedBookings());
+      if (event.key === DELETED_BOOKINGS_KEY) deletedBookingIds = new Set(readStore(DELETED_BOOKINGS_KEY, []));
+      if (event.key === STORAGE.bookings) bookings = readStore(STORAGE.bookings, createSeedBookings()).filter(booking => !deletedBookingIds.has(booking.id));
       if (event.key === STORAGE.employees) employees = readStore(STORAGE.employees, defaultEmployees);
       renderAll();
     });
