@@ -12,6 +12,7 @@ module.exports=async(req,res)=>{
   if(user.role!=="admin"&&JSON.stringify(body.data.employees)!==JSON.stringify(current[0].data.employees))return json(res,403,{error:"forbidden"});
   if(user.role!=="admin"&&JSON.stringify(body.data.expenses||[])!==JSON.stringify(current[0].data.expenses||[]))return json(res,403,{error:"forbidden"});
   if(user.role!=="admin"&&JSON.stringify(body.data.deletedExpenseIds||[])!==JSON.stringify(current[0].data.deletedExpenseIds||[]))return json(res,403,{error:"forbidden"});
+  if(user.role!=="admin"&&JSON.stringify(body.data.deletedEmployeeIds||[])!==JSON.stringify(current[0].data.deletedEmployeeIds||[]))return json(res,403,{error:"forbidden"});
   if(Number(body.revision)!==revision)return json(res,409,{error:"revision_conflict",revision});
   const rows=current.length
    ? await db("app_state?id=eq.1&revision=eq."+revision,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({data:body.data,revision:revision+1,updated_at:new Date().toISOString()})})

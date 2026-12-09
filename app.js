@@ -9,6 +9,7 @@
   };
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
   const DELETED_BOOKINGS_KEY = "aloYellowAdminSystem.deletedBookings.v1";
+  const DELETED_EMPLOYEES_KEY = "aloYellowAdminSystem.deletedEmployees.v1";
   const DELETED_EXPENSES_KEY = "aloYellowAdminSystem.deletedExpenses.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
   const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
@@ -146,7 +147,7 @@
   });
 
   Object.assign(translations, {
-    "جدول المواعيد اليومي":"Daily schedule", "مراجعة الحجوزات والطاقة المتاحة لكل موعد":"Review bookings and available capacity for each time slot", "جدول المواعيد":"Schedule", "اختر اليوم لمراجعة الحجوزات والطاقة المتاحة لكل موعد.":"Choose a day to review bookings and availability.", "اليوم":"Day", "متاح":"Available", "ممتلئ":"Full", "حجز في الموعد":"Book this slot", "حجوزات في هذا اليوم":"bookings on this day", "فترة نصف ساعة متاحة":"available half-hour slots", "مختصين نشطين":"active wash specialists", "متاحين":"available", "لا يوجد":"None", "تسجيل المصروفات":"Expenses", "متابعة مصروفات التشغيل وصافي الربح":"Track operating expenses and net profit", "المصروفات":"Expenses", "سجّل المصروفات لمتابعة صافي التشغيل في التقارير.":"Record costs to track net operating profit in reports.", "وصف المصروف":"Expense description", "مثال: مواد تنظيف":"Example: cleaning supplies", "المبلغ (ج.م)":"Amount (EGP)", "تسجيل المصروف":"Add expense", "التاريخ":"Date", "الوصف":"Description", "المبلغ":"Amount", "الإجراء":"Action", "مصروف":"expense", "مصروفات":"expenses", "لا توجد مصروفات مسجلة":"No expenses recorded", "صافي التشغيل":"Net operating", "الإيرادات ناقص المصروفات":"Revenue minus expenses", "حذف هذا المصروف؟":"Delete this expense?", "تم تسجيل المصروف":"Expense recorded", "تم حذف المصروف":"Expense deleted", "هذا الموظف لديه حجز آخر في نفس الفترة.":"This employee already has a booking during that time.", "لا توجد فترات متاحة":"No available slots"
+    "جدول المواعيد اليومي":"Daily schedule", "مراجعة الحجوزات والطاقة المتاحة لكل موعد":"Review bookings and available capacity for each time slot", "جدول المواعيد":"Schedule", "اختر اليوم لمراجعة الحجوزات والطاقة المتاحة لكل موعد.":"Choose a day to review bookings and availability.", "اليوم":"Day", "متاح":"Available", "ممتلئ":"Full", "حجز في الموعد":"Book this slot", "حجوزات في هذا اليوم":"bookings on this day", "فترة نصف ساعة متاحة":"available half-hour slots", "مختصين نشطين":"active wash specialists", "متاحين":"available", "لا يوجد":"None", "تسجيل المصروفات":"Expenses", "متابعة مصروفات التشغيل وصافي الربح":"Track operating expenses and net profit", "المصروفات":"Expenses", "سجّل المصروفات لمتابعة صافي التشغيل في التقارير.":"Record costs to track net operating profit in reports.", "وصف المصروف":"Expense description", "مثال: مواد تنظيف":"Example: cleaning supplies", "المبلغ (ج.م)":"Amount (EGP)", "تسجيل المصروف":"Add expense", "التاريخ":"Date", "الوصف":"Description", "المبلغ":"Amount", "الإجراء":"Action", "مصروف":"expense", "مصروفات":"expenses", "لا توجد مصروفات مسجلة":"No expenses recorded", "صافي التشغيل":"Net operating", "الإيرادات ناقص المصروفات":"Revenue minus expenses", "حذف هذا المصروف؟":"Delete this expense?", "حذف الموظف":"Remove employee", "تم تسجيل المصروف":"Expense recorded", "تم حذف المصروف":"Expense deleted", "هذا الموظف لديه حجز آخر في نفس الفترة.":"This employee already has a booking during that time.", "لا توجد فترات متاحة":"No available slots"
   });
 
   function applySettings() {
@@ -242,7 +243,8 @@
   let remoteReady = false;
   let syncTimer = 0;
   let syncQueue = Promise.resolve();
-  let employees = readStore(STORAGE.employees, defaultEmployees);
+  let deletedEmployeeIds = new Set(readStore(DELETED_EMPLOYEES_KEY, []).filter(id => typeof id === "string"));
+  let employees = readStore(STORAGE.employees, defaultEmployees).filter(employee => !deletedEmployeeIds.has(employee.id));
   let bookings = migrateBookings(readStore(STORAGE.bookings, createSeedBookings()));
   let expenses = readStore(STORAGE.expenses, []);
   let deletedExpenseIds = new Set(readStore(DELETED_EXPENSES_KEY, []).filter(id => typeof id === "string"));
@@ -300,6 +302,10 @@
         booking.paymentStatus = "unknown";
         changed = true;
       }
+      if (booking.employeeId && !booking.employeeName) {
+        booking.employeeName = employees.find(employee => employee.id === booking.employeeId)?.name || "";
+        if (booking.employeeName) changed = true;
+      }
     });
     if (changed) writeStore(STORAGE.bookings, records);
     localStorage.setItem(DATA_VERSION_KEY, "2");
@@ -325,7 +331,7 @@
     }});
   }
 
-  function appState() { return { bookings, employees, pricing, expenses, deletedBookingIds: [...deletedBookingIds], deletedExpenseIds: [...deletedExpenseIds] }; }
+  function appState() { return { bookings, employees, pricing, expenses, deletedBookingIds: [...deletedBookingIds], deletedExpenseIds: [...deletedExpenseIds], deletedEmployeeIds: [...deletedEmployeeIds] }; }
 
   function scheduleRemoteSync() {
     if (!session?.token || !remoteReady) return;
@@ -368,8 +374,8 @@
     }
     const local = appState(), remote = result.data;
     if (localStorage.getItem(CLEAR_PENDING_KEY) === "1" && session?.role === "admin") {
-      bookings = []; employees = []; expenses = []; deletedExpenseIds = new Set(); pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
-      localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.expenses, "[]"); localStorage.setItem(DELETED_EXPENSES_KEY, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+      bookings = []; employees = []; expenses = []; deletedExpenseIds = new Set(); deletedEmployeeIds = new Set(); pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
+      localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(DELETED_EMPLOYEES_KEY, "[]"); localStorage.setItem(STORAGE.expenses, "[]"); localStorage.setItem(DELETED_EXPENSES_KEY, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
       remoteReady = true; scheduleRemoteSync(); return;
     }
     deletedBookingIds = new Set([...deletedBookingIds, ...(Array.isArray(remote.deletedBookingIds) ? remote.deletedBookingIds : [])]);
@@ -379,7 +385,16 @@
     localStorage.setItem(DELETED_EXPENSES_KEY, JSON.stringify([...deletedExpenseIds]));
     localStorage.setItem(DELETED_BOOKINGS_KEY, JSON.stringify([...deletedBookingIds]));
     bookings = mergeById(remote.bookings, local.bookings, [...deletedBookingIds]);
-    employees = mergeById(remote.employees, local.employees);
+    deletedEmployeeIds = new Set([...deletedEmployeeIds, ...(Array.isArray(remote.deletedEmployeeIds) ? remote.deletedEmployeeIds : [])]);
+    employees = mergeById(remote.employees, local.employees, [...deletedEmployeeIds]);
+    localStorage.setItem(DELETED_EMPLOYEES_KEY, JSON.stringify([...deletedEmployeeIds]));
+    let employeeSnapshotsUpdated = false;
+    bookings.forEach(booking => {
+      if (booking.employeeId && !booking.employeeName) {
+        booking.employeeName = employees.find(employee => employee.id === booking.employeeId)?.name || "";
+        if (booking.employeeName) employeeSnapshotsUpdated = true;
+      }
+    });
     if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
     else pricing = restoreVehicleCategories(remote.pricing || local.pricing);
     services = pricing.services; categories = pricing.categories;
@@ -387,7 +402,7 @@
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     remoteReady = true;
-    if (importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
+    if (employeeSnapshotsUpdated || importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || deletedEmployeeIds.size !== (remote.deletedEmployeeIds || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
   }
 
   function setSession(value) {
@@ -434,7 +449,7 @@
     return Number.isFinite(Number(value)) && value !== null && value !== "" ? Number(value) : null;
   }
   function bookingById(id) { return bookings.find(booking => booking.id === id) || null; }
-  function employeeName(id) { return employeeById(id)?.name || "غير معيّن"; }
+  function employeeName(id, snapshot = "") { return employeeById(id)?.name || snapshot || "غير معيّن"; }
 
   function activeJobs(employeeId) {
     return bookings.filter(booking => booking.employeeId === employeeId && booking.status === "booked").length;
@@ -521,7 +536,7 @@
       <div class="compact-row">
         <span class="compact-icon">${escapeHtml(formatDigits(booking.time))}</span>
         <span><strong>${escapeHtml(formatDigits(booking.customer))}</strong><small>${escapeHtml(formatDigits(booking.serviceName))} · ${escapeHtml(formatDigits(booking.vehicle))}</small></span>
-        <span class="compact-meta"><b>${statusLabels[booking.status]}</b><small>${escapeHtml(formatDigits(employeeName(booking.employeeId)))}</small></span>
+        <span class="compact-meta"><b>${statusLabels[booking.status]}</b><small>${escapeHtml(formatDigits(employeeName(booking.employeeId, booking.employeeName)))}</small></span>
       </div>`).join("") : '<div class="empty-box">لا توجد حجوزات اليوم</div>';
 
     const teamList = document.getElementById("dashboardTeam");
@@ -536,7 +551,7 @@
     const query = document.getElementById("bookingSearch")?.value.trim().toLowerCase() || "";
     const status = document.getElementById("bookingStatusFilter")?.value || "all";
     const date = document.getElementById("bookingDateFilter")?.value || "";
-    const haystack = `${booking.id} ${booking.customer} ${booking.phone} ${booking.plate} ${booking.serviceName} ${booking.vehicle} ${employeeName(booking.employeeId)}`.toLowerCase();
+    const haystack = `${booking.id} ${booking.customer} ${booking.phone} ${booking.plate} ${booking.serviceName} ${booking.vehicle} ${employeeName(booking.employeeId, booking.employeeName)}`.toLowerCase();
     return (!query || haystack.includes(query)) && (status === "all" || booking.status === status) && (!date || booking.date === date);
   }
 
@@ -555,7 +570,7 @@
         <td data-label="العميل"><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(formatDigits(booking.phone))}<br>${escapeHtml(formatDigits(booking.plate))}</span></td>
         <td data-label="الخدمة والسيارة"><span class="cell-main">${escapeHtml(booking.serviceName)}</span><span class="cell-sub">${escapeHtml(booking.vehicle)}</span></td>
         <td data-label="الموعد"><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(formatDigits(booking.time))}</span></td>
-        <td data-label="الموظف"><span class="cell-main">${escapeHtml(employeeName(booking.employeeId))}</span></td>
+        <td data-label="الموظف"><span class="cell-main">${escapeHtml(employeeName(booking.employeeId, booking.employeeName))}</span></td>
         <td data-label="الإجمالي"><span class="cell-main">${formatMoney(booking.total)}</span></td>
         <td data-label="طريقة الدفع">${escapeHtml(paymentLabels[booking.payment] || "غير محدد")}</td>
         <td data-label="الدفع">${escapeHtml(paymentStatusLabels[booking.paymentStatus] || paymentStatusLabels.unknown)}</td>
@@ -584,7 +599,7 @@
       return `<article class="employee-card" data-employee-id="${escapeHtml(employee.id)}">
         <div class="employee-card-head"><span class="employee-avatar">${escapeHtml(employee.name.charAt(0))}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(formatDigits(employee.id))} · ${roleLabels[employee.role]}</small></div></div>
         <div class="employee-info"><span>الهاتف<b>${escapeHtml(formatDigits(employee.phone))}</b></span><span>المنطقة<b>${escapeHtml(employee.zone)}</b></span><span>الوردية<b>${shiftLabels[employee.shift]}</b></span><span>الإنجاز<b>${formatCount(completed.length, "حجز", "حجوزات", "booking", "bookings")}</b></span></div>
-        <div class="employee-card-foot"><span class="employee-state ${employee.active ? "active" : "inactive"}">${employee.active ? "نشط" : "موقوف"}</span><div class="employee-card-actions"><button class="row-action" type="button" data-employee-action="edit">تعديل</button><button class="row-action ${employee.active ? "danger" : "primary"}" type="button" data-employee-action="toggle">${employee.active ? "إيقاف" : "تفعيل"}</button></div></div>
+        <div class="employee-card-foot"><span class="employee-state ${employee.active ? "active" : "inactive"}">${employee.active ? "نشط" : "موقوف"}</span><div class="employee-card-actions"><button class="row-action" type="button" data-employee-action="edit">تعديل</button><button class="row-action ${employee.active ? "danger" : "primary"}" type="button" data-employee-action="toggle">${employee.active ? "إيقاف" : "تفعيل"}</button>${employee.active ? "" : '<button class="row-action danger" type="button" data-employee-action="delete">حذف الموظف</button>'}</div></div>
       </article>`;
     }).join("") : '<div class="empty-box">لا توجد نتائج مطابقة</div>';
 
@@ -595,6 +610,23 @@
     document.getElementById("employeeActive").textContent = formatDigits(active.length);
     document.getElementById("employeeBusy").textContent = formatDigits(busy.length);
     document.getElementById("employeeTop").textContent = ranking[0]?.count ? ranking[0].name : "—";
+  }
+
+  function removeInactiveEmployee(id) {
+    const employee = employeeById(id);
+    if (!employee || employee.active) return;
+    if (bookings.some(booking => booking.employeeId === id && booking.status === "booked" && booking.date >= localDate())) {
+      showToast(settings.language === "en" ? "Reassign this employee's upcoming bookings before deletion." : "أعد تعيين حجوزات الموظف القادمة قبل حذفه.");
+      return;
+    }
+    bookings.forEach(booking => { if (booking.employeeId === id && !booking.employeeName) booking.employeeName = employee.name; });
+    deletedEmployeeIds.add(id);
+    employees = employees.filter(item => item.id !== id);
+    localStorage.setItem(DELETED_EMPLOYEES_KEY, JSON.stringify([...deletedEmployeeIds]));
+    writeStore(STORAGE.employees, employees);
+    writeStore(STORAGE.bookings, bookings);
+    renderAll();
+    showToast(settings.language === "en" ? "Employee removed; previous bookings were kept." : "تم حذف الموظف مع الاحتفاظ بحجوزاته السابقة.");
   }
 
   function getReportBookings() {
@@ -641,9 +673,11 @@
     });
     document.getElementById("paymentReport").innerHTML = [...byPayment].map(([name, item]) => `<div class="performance-row"><span class="team-avatar">${settings.language === "en" ? "EGP" : "ج"}</span><span><strong>${escapeHtml(name)}</strong><small>${formatCount(item.count, "حجز مدفوع", "حجوزات مدفوعة", "paid booking", "paid bookings")}</small></span><b>${formatMoney(item.revenue)}</b></div>`).join("") || '<div class="empty-box">لا توجد مدفوعات خلال الفترة</div>';
 
-    const performance = employees.map(employee => {
-      const jobs = paid.filter(booking => booking.employeeId === employee.id);
-      return { employee, count: jobs.length, revenue: jobs.reduce((sum, booking) => sum + Number(booking.total || 0), 0) };
+    const staff = new Map(employees.map(employee => [employee.id, employee.name]));
+    paid.forEach(booking => { if (booking.employeeId && !staff.has(booking.employeeId)) staff.set(booking.employeeId, booking.employeeName || "موظف سابق"); });
+    const performance = [...staff].map(([id, name]) => {
+      const jobs = paid.filter(booking => booking.employeeId === id);
+      return { employee: { id, name }, count: jobs.length, revenue: jobs.reduce((sum, booking) => sum + Number(booking.total || 0), 0) };
     }).sort((a, b) => b.count - a.count);
     document.getElementById("employeeReport").innerHTML = performance.map(item => `<div class="performance-row"><span class="team-avatar">${escapeHtml(formatDigits(item.employee.name.charAt(0)))}</span><span><strong>${escapeHtml(formatDigits(item.employee.name))}</strong><small>${formatCount(item.count, "حجز مدفوع", "حجوزات مدفوعة", "paid booking", "paid bookings")}</small></span><b>${formatMoney(item.revenue)}</b></div>`).join("");
   }
@@ -699,7 +733,7 @@
       const busy = Math.min(capacity.length, workers.length ? busyIds.size + overlaps.filter(booking => !booking.employeeId).length : (overlaps.length ? 1 : 0));
       const available = Math.max(0, capacity.length - busy);
       const startingHere = dayBookings.filter(booking => booking.time === time);
-      slots.push(`<article class="schedule-slot ${available === 0 ? "full" : ""}"><div class="schedule-slot-head"><strong>${formatDigits(time)}</strong><span>${available ? `${formatDigits(available)} ${settings.language === "en" ? "available" : "متاح"}` : (settings.language === "en" ? "Full" : "ممتلئ")}</span></div>${startingHere.map(booking => `<div class="schedule-appointment"><strong>${escapeHtml(formatDigits(booking.customer))}</strong><span>${escapeHtml(formatDigits(booking.serviceName))} · ${escapeHtml(formatDigits(employeeName(booking.employeeId)))}</span></div>`).join("")}${available ? `<button class="schedule-add" type="button" data-schedule-time="${time}">${settings.language === "en" ? "+ Add booking" : "+ حجز في الموعد"}</button>` : ""}</article>`);
+      slots.push(`<article class="schedule-slot ${available === 0 ? "full" : ""}"><div class="schedule-slot-head"><strong>${formatDigits(time)}</strong><span>${available ? `${formatDigits(available)} ${settings.language === "en" ? "available" : "متاح"}` : (settings.language === "en" ? "Full" : "ممتلئ")}</span></div>${startingHere.map(booking => `<div class="schedule-appointment"><strong>${escapeHtml(formatDigits(booking.customer))}</strong><span>${escapeHtml(formatDigits(booking.serviceName))} · ${escapeHtml(formatDigits(employeeName(booking.employeeId, booking.employeeName)))}</span></div>`).join("")}${available ? `<button class="schedule-add" type="button" data-schedule-time="${time}">${settings.language === "en" ? "+ Add booking" : "+ حجز في الموعد"}</button>` : ""}</article>`);
     }
     const totalAvailable = slots.reduce((sum, html) => sum + (html.includes("data-schedule-time") ? 1 : 0), 0);
     document.getElementById("scheduleSummary").textContent = settings.language === "en"
@@ -846,9 +880,9 @@
       payments: group(paid, b => paymentLabels[b.payment] || "غير محدد", b => Number(b.total || 0)),
       services: group(source, b => b.serviceName || "خدمة سابقة"),
       vehicles: group(source, b => b.vehicle || "غير محدد"),
-      employees: employees.map(e => {
-        const jobs = paid.filter(b => b.employeeId === e.id);
-        return { name: e.name, count: jobs.length, amount: jobs.reduce((n,b) => n + Number(b.total || 0), 0) };
+      employees: [...new Map([...employees.map(employee => [employee.id, employee.name]), ...paid.filter(booking => booking.employeeId && !employees.some(employee => employee.id === booking.employeeId)).map(booking => [booking.employeeId, booking.employeeName || "موظف سابق"])]).entries()].map(([id, name]) => {
+        const jobs = paid.filter(booking => booking.employeeId === id);
+        return { name, count: jobs.length, amount: jobs.reduce((n,b) => n + Number(b.total || 0), 0) };
       }).sort((a,b) => b.count - a.count)
     };
   }
@@ -1070,10 +1104,10 @@
       settings.language === "ar" ? "سيتم حذف كل الحجوزات والموظفين والخدمات والأسعار من المتصفح وقاعدة البيانات السحابية. لا يمكن التراجع عن هذا الإجراء." : "All bookings, employees, services, and prices will be deleted from this browser and cloud database. This cannot be undone.",
       settings.language === "ar" ? "مسح كل البيانات" : "Clear all data",
       async () => {
-        bookings = []; employees = []; expenses = []; deletedExpenseIds = new Set(); localStorage.removeItem(DELETED_EXPENSES_KEY); pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
+        bookings = []; employees = []; expenses = []; deletedExpenseIds = new Set(); deletedEmployeeIds = new Set(); localStorage.removeItem(DELETED_EMPLOYEES_KEY); localStorage.removeItem(DELETED_EXPENSES_KEY); pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
         localStorage.setItem(CLEAR_PENDING_KEY, "1");
         localStorage.setItem(DATA_CLEARED_KEY, "1");
-        localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.expenses, "[]"); localStorage.setItem(DELETED_EXPENSES_KEY, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+        localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(DELETED_EMPLOYEES_KEY, "[]"); localStorage.setItem(STORAGE.expenses, "[]"); localStorage.setItem(DELETED_EXPENSES_KEY, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
         clearTimeout(syncTimer);
         try { await pushRemoteState(); renderAll(); showToast(settings.language === "ar" ? "تم مسح كل البيانات" : "All data cleared"); }
         catch { scheduleRemoteSync(); showToast(settings.language === "ar" ? "تعذر تحديث قاعدة البيانات السحابية، ستتم إعادة المحاولة عند عودة الاتصال" : "Cloud update failed; it will retry when connected"); }
@@ -1260,6 +1294,7 @@
         date: document.getElementById("bookingDate").value,
         time: document.getElementById("bookingTime").value,
         employeeId: document.getElementById("assignedEmployee").value,
+        employeeName: employeeById(document.getElementById("assignedEmployee").value)?.name || (existing?.employeeId === document.getElementById("assignedEmployee").value ? existing?.employeeName || "" : ""),
         durationMinutes: Number(existing?.durationMinutes) || 60,
         payment: document.getElementById("paymentMethod").value,
         total: existing ? (Number.isFinite(originalTotal) ? originalTotal : 0) : unitPrice,
@@ -1362,6 +1397,12 @@
       const employee = employeeById(card.dataset.employeeId);
       if (!employee) return;
       if (button.dataset.employeeAction === "edit") openEmployeeForm(employee.id);
+      if (button.dataset.employeeAction === "delete" && !employee.active) confirmAction(
+        settings.language === "en" ? "Remove employee" : "حذف الموظف",
+        settings.language === "en" ? "Remove this inactive employee? Previous booking details will be kept." : "حذف الموظف بعد إيقافه؟ ستظل تفاصيل حجوزاته السابقة محفوظة.",
+        settings.language === "en" ? "Remove employee" : "حذف الموظف",
+        () => removeInactiveEmployee(employee.id)
+      );
       if (button.dataset.employeeAction === "toggle") {
         const next = !employee.active;
         confirmAction(
@@ -1392,10 +1433,11 @@
 
     window.addEventListener("storage", event => {
       if (event.key === DELETED_BOOKINGS_KEY) deletedBookingIds = new Set(readStore(DELETED_BOOKINGS_KEY, []));
+      if (event.key === DELETED_EMPLOYEES_KEY) deletedEmployeeIds = new Set(readStore(DELETED_EMPLOYEES_KEY, []));
       if (event.key === DELETED_EXPENSES_KEY) deletedExpenseIds = new Set(readStore(DELETED_EXPENSES_KEY, []));
       if (event.key === STORAGE.expenses) expenses = readStore(STORAGE.expenses, []).filter(expense => !deletedExpenseIds.has(expense.id));
       if (event.key === STORAGE.bookings) bookings = readStore(STORAGE.bookings, createSeedBookings()).filter(booking => !deletedBookingIds.has(booking.id));
-      if (event.key === STORAGE.employees) employees = readStore(STORAGE.employees, defaultEmployees);
+      if (event.key === STORAGE.employees) employees = readStore(STORAGE.employees, defaultEmployees).filter(employee => !deletedEmployeeIds.has(employee.id));
       renderAll();
     });
     window.addEventListener("online", () => {

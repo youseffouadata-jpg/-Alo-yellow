@@ -325,7 +325,7 @@ tbody tr:hover { background: #fffdf5; }
 .employee-state { padding: 6px 9px; border-radius: 999px; font-size: 12px; font-weight: 900; }
 .employee-state.active { color: var(--success); background: #e2f6ec; }
 .employee-state.inactive { color: var(--danger); background: #ffe9eb; }
-.employee-card-actions { display: flex; gap: 6px; }
+.employee-card-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 
 .report-filter { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 18px; padding: 15px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
 .report-filter label { min-width: 190px; }
