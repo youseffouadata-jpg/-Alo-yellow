@@ -45,8 +45,10 @@
       <nav class="main-nav" aria-label="أقسام النظام">
         <button class="active" type="button" data-view="dashboard"><span class="nav-icon">▦</span><span>الرئيسية</span></button>
         <button type="button" data-view="bookings"><span class="nav-icon">▤</span><span>الحجوزات</span></button>
+        <button type="button" data-view="schedule" data-admin-only><span class="nav-icon">◷</span><span>جدول المواعيد</span></button>
         <button type="button" data-view="employees" data-admin-only><span class="nav-icon">♟</span><span>الموظفون</span></button>
         <button type="button" data-view="reports" data-admin-only><span class="nav-icon">◫</span><span>التقارير</span></button>
+        <button type="button" data-view="expenses" data-admin-only><span class="nav-icon">−</span><span>المصروفات</span></button>
         <button type="button" data-view="pricing" data-admin-only><span class="nav-icon">ج.م</span><span>الأسعار والخدمات</span></button>
         <button type="button" data-view="settings" data-admin-only><span class="nav-icon">⚙</span><span>إعدادات النظام</span></button>
       </nav>
@@ -131,6 +133,13 @@
           </article>
         </section>
 
+        <section class="view" data-view-panel="schedule" hidden data-admin-only>
+          <div class="section-head"><div><h2>جدول المواعيد اليومي</h2><p>اختر اليوم لمراجعة الحجوزات والطاقة المتاحة لكل موعد.</p></div><button class="primary-button" type="button" data-open-booking>+ إضافة حجز</button></div>
+          <div class="schedule-toolbar"><label><span>اليوم</span><input id="scheduleDate" type="date"></label><span class="schedule-legend"><i class="available-dot"></i> متاح <i class="booked-dot"></i> ممتلئ</span></div>
+          <div class="schedule-summary" id="scheduleSummary"></div>
+          <div class="schedule-grid" id="scheduleGrid"></div>
+        </section>
+
         <section class="view" data-view-panel="employees" hidden data-admin-only>
           <div class="section-head">
             <div><h2>الموظفون</h2><p>إدارة بيانات الفريق وحالة العمل والمهام المسندة.</p></div>
@@ -166,6 +175,8 @@
           <div class="stats-grid report-stats">
             <article class="stat-card"><span class="stat-symbol yellow">▤</span><div><small>إجمالي الحجوزات</small><strong id="reportBookings">0</strong><span>خلال الفترة</span></div></article>
             <article class="stat-card"><span class="stat-symbol green" data-currency-symbol>ج</span><div><small>الإيرادات</small><strong id="reportRevenue">0 ج.م</strong><span>حجوزات مدفوعة</span></div></article>
+            <article class="stat-card"><span class="stat-symbol red">−</span><div><small>المصروفات</small><strong id="reportExpenses">0 ج.م</strong><span>خلال الفترة</span></div></article>
+            <article class="stat-card"><span class="stat-symbol blue">＝</span><div><small>صافي التشغيل</small><strong id="reportNet">0 ج.م</strong><span>الإيرادات ناقص المصروفات</span></div></article>
             <article class="stat-card"><span class="stat-symbol blue">%</span><div><small>نسبة الحجوزات المدفوعة</small><strong id="reportCompletion">0%</strong><span>من إجمالي الحجوزات</span></div></article>
             <article class="stat-card"><span class="stat-symbol red">×</span><div><small>الإلغاءات</small><strong id="reportCancelled">0</strong><span>حجز ملغي</span></div></article>
           </div>
@@ -176,6 +187,19 @@
             <article class="panel-card"><div class="panel-head"><div><h3>طرق الدفع</h3><p>عدد الحجوزات والمبالغ المدفوعة لكل طريقة.</p></div></div><div class="performance-list" id="paymentReport"></div></article>
             <article class="panel-card"><div class="panel-head"><div><h3>فئات السيارات</h3><p>عدد الحجوزات حسب الفئة.</p></div></div><div class="bar-report" id="vehicleReport"></div></article>
           </div>
+        </section>
+
+        <section class="view" data-view-panel="expenses" hidden data-admin-only>
+          <div class="section-head"><div><h2>تسجيل المصروفات</h2><p>سجّل المصروفات لمتابعة صافي التشغيل في التقارير.</p></div></div>
+          <article class="panel-card expense-form-card">
+            <form id="expenseForm" class="form-grid three">
+              <label><span>وصف المصروف</span><input id="expenseDescription" maxlength="100" required placeholder="مثال: مواد تنظيف"></label>
+              <label><span>المبلغ (ج.م)</span><input id="expenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+              <label><span>التاريخ</span><input id="expenseDate" type="date" required></label>
+              <div class="full modal-actions"><button class="primary-button" type="submit">تسجيل المصروف</button></div>
+            </form>
+          </article>
+          <article class="table-card expense-list-card"><div class="table-wrap"><table class="expense-table"><thead><tr><th>التاريخ</th><th>الوصف</th><th>المبلغ</th><th>الإجراء</th></tr></thead><tbody id="expensesTableBody"></tbody></table></div><div class="table-footer"><span id="expensesCount">0 مصروف</span><strong id="expensesTotal">0 ج.م</strong></div></article>
         </section>
 
         <section class="view" data-view-panel="pricing" hidden data-admin-only>
@@ -234,7 +258,7 @@
         <div class="form-section"><h3>تفاصيل الحجز</h3><div class="form-grid three">
           <label><span>الخدمة</span><select id="serviceType"></select></label>
           <label><span>التاريخ</span><input id="bookingDate" type="date" required></label>
-          <label><span>الوقت</span><input id="bookingTime" type="time" required></label>
+          <label><span>الوقت</span><input id="bookingTime" type="time" step="1800" required></label>
           <label><span>الموظف المسؤول</span><select id="assignedEmployee"></select></label>
           <label><span>طريقة الدفع</span><select id="paymentMethod"><option value="cash">نقداً</option><option value="card">بطاقة بنكية</option><option value="wallet">محفظة إلكترونية</option><option value="instapay">InstaPay</option></select></label>
           <label><span>الإجمالي المحسوب</span><div class="money-input"><input id="bookingTotal" type="number" min="0" required readonly><b>ج.م</b></div></label>

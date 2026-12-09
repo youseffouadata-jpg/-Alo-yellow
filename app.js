@@ -4,10 +4,12 @@
   const STORAGE = {
     bookings: "aloYellowAdminSystem.bookings.v1",
     employees: "aloYellowAdminSystem.employees.v1",
-    pricing: "aloYellowAdminSystem.pricing.v1"
+    pricing: "aloYellowAdminSystem.pricing.v1",
+    expenses: "aloYellowAdminSystem.expenses.v1"
   };
   const SETTINGS_KEY = "aloYellowAdminSystem.settings.v1";
   const DELETED_BOOKINGS_KEY = "aloYellowAdminSystem.deletedBookings.v1";
+  const DELETED_EXPENSES_KEY = "aloYellowAdminSystem.deletedExpenses.v1";
   const CLEAR_PENDING_KEY = "aloYellowAdminSystem.clearPending";
   const DATA_CLEARED_KEY = "aloYellowAdminSystem.dataCleared";
   const defaultSettings = { name: "Allo Yellow", primary: "#d7df01", accent: "#e6007e", navy: "#222222", payment: "cash", language: "ar", darkMode: false };
@@ -89,6 +91,8 @@
     employees: ["الموظفون", "إدارة بيانات الفريق وحالة العمل"],
     reports: ["التقارير", "المؤشرات المالية والتشغيلية"],
     pricing: ["الأسعار والخدمات", "إدارة الخدمات وفئات السيارات وأسعارها"],
+    schedule: ["جدول المواعيد اليومي", "مراجعة الحجوزات والطاقة المتاحة لكل موعد"],
+    expenses: ["تسجيل المصروفات", "متابعة مصروفات التشغيل وصافي الربح"],
     settings: ["إعدادات النظام", "تخصيص هوية النظام وتفضيلات التشغيل"]
   };
 
@@ -141,6 +145,10 @@
     "اسم الخدمة الجديدة:":"New service name:", "هذه الخدمة موجودة بالفعل":"This service already exists", "اسم فئة السيارة:":"Vehicle category name:", "هذه الفئة موجودة بالفعل":"This category already exists", "اكتب رقمًا من 7 إلى 15 رقمًا، ويمكن إضافة مفتاح الدولة":"Enter 7 to 15 digits; you can include the country code", "لم يُحدد سعر هذه الخدمة لفئة السيارة المختارة":"No price is set for this service and vehicle category", "أكمل بيانات الحجز المطلوبة":"Complete the required booking details", "اكتب رقم موبايل مصري صحيح للموظف":"Enter a valid Egyptian mobile number for the employee", "أكمل اسم الموظف ومنطقة العمل":"Complete the employee name and work area", "تم تحديث الموظف":"Employee updated", "تمت إضافة الموظف":"Employee added", "تعذر الاتصال بالخادم، سجّل الدخول مجدداً عند عودة الاتصال.":"Could not connect to the server. Sign in again when the connection returns.", "تعذر الاتصال بالخادم. افتح التطبيق من رابط الاستضافة.":"Could not connect to the server. Open the app from its hosted URL.", "اسم المستخدم أو كلمة المرور غير صحيحة.":"Incorrect username or password.", "تعذر الاتصال بالخادم.":"Could not connect to the server.", "مرحباً":"Welcome"
   });
 
+  Object.assign(translations, {
+    "جدول المواعيد اليومي":"Daily schedule", "مراجعة الحجوزات والطاقة المتاحة لكل موعد":"Review bookings and available capacity for each time slot", "جدول المواعيد":"Schedule", "اختر اليوم لمراجعة الحجوزات والطاقة المتاحة لكل موعد.":"Choose a day to review bookings and availability.", "اليوم":"Day", "متاح":"Available", "ممتلئ":"Full", "حجز في الموعد":"Book this slot", "حجوزات في هذا اليوم":"bookings on this day", "فترة نصف ساعة متاحة":"available half-hour slots", "مختصين نشطين":"active wash specialists", "متاحين":"available", "لا يوجد":"None", "تسجيل المصروفات":"Expenses", "متابعة مصروفات التشغيل وصافي الربح":"Track operating expenses and net profit", "المصروفات":"Expenses", "سجّل المصروفات لمتابعة صافي التشغيل في التقارير.":"Record costs to track net operating profit in reports.", "وصف المصروف":"Expense description", "مثال: مواد تنظيف":"Example: cleaning supplies", "المبلغ (ج.م)":"Amount (EGP)", "تسجيل المصروف":"Add expense", "التاريخ":"Date", "الوصف":"Description", "المبلغ":"Amount", "الإجراء":"Action", "مصروف":"expense", "مصروفات":"expenses", "لا توجد مصروفات مسجلة":"No expenses recorded", "صافي التشغيل":"Net operating", "الإيرادات ناقص المصروفات":"Revenue minus expenses", "حذف هذا المصروف؟":"Delete this expense?", "تم تسجيل المصروف":"Expense recorded", "تم حذف المصروف":"Expense deleted", "هذا الموظف لديه حجز آخر في نفس الفترة.":"This employee already has a booking during that time.", "لا توجد فترات متاحة":"No available slots"
+  });
+
   function applySettings() {
     document.documentElement.dataset.theme = settings.darkMode ? "dark" : "light";
     document.documentElement.style.setProperty("--gold", settings.primary);
@@ -150,7 +158,7 @@
     document.documentElement.style.setProperty("--navy", settings.darkMode ? "#171717" : settings.navy);
     document.title = `${settings.name} | ${settings.language === "ar" ? "النظام الإداري" : "Admin system"}`;
     document.querySelectorAll("[data-brand-name]").forEach(node => node.textContent = settings.name);
-    document.documentElement.lang = settings.language;
+    document.documentElement.lang = settings.language === "ar" ? "ar-EG-u-nu-latn" : "en-EG-u-nu-latn";
     document.documentElement.dir = settings.language === "ar" ? "rtl" : "ltr";
     document.getElementById("languageToggle").textContent = settings.language === "ar" ? "English" : "العربية";
     document.getElementById("languageToggle").setAttribute("aria-label", settings.language === "ar" ? "Change language" : "تغيير اللغة");
@@ -171,7 +179,7 @@
     const trimmed = text.trim();
     if (!trimmed) return text;
     let translated = trimmed;
-    if (language === "en") translated = translations[trimmed] || trimmed;
+    if (String(language).startsWith("en")) translated = translations[trimmed] || trimmed;
     else translated = Object.keys(translations).find(key => translations[key] === trimmed) || trimmed;
     return text.replace(trimmed, translated);
   }
@@ -200,14 +208,16 @@
 
   function translate(value) { return localizedText(value); }
 
+  function formatDigits(value) { return String(value ?? "").replace(/[٠-٩۰-۹]/g, digit => String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit) % 10)); }
+
   function formatMoney(value) {
-    const amount = new Intl.NumberFormat(settings.language === "en" ? "en-EG" : "ar-EG", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+    const amount = new Intl.NumberFormat(settings.language === "en" ? "en-EG-u-nu-latn" : "ar-EG-u-nu-latn", { maximumFractionDigits: 2 }).format(Number(value) || 0);
     return `${amount} ${settings.language === "en" ? "EGP" : "ج.م"}`;
   }
 
   function formatCount(value, singularAr, pluralAr, singularEn, pluralEn = singularEn) {
-    const amount = Number(value) || 0;
-    return `${amount} ${settings.language === "en" ? (amount === 1 ? singularEn : pluralEn) : (amount === 1 ? singularAr : pluralAr)}`;
+    const amount = new Intl.NumberFormat("en-EG-u-nu-latn").format(Number(value) || 0);
+    return `${amount} ${settings.language === "en" ? (Number(value) === 1 ? singularEn : pluralEn) : (Number(value) === 1 ? singularAr : pluralAr)}`;
   }
 
   function tintColor(hex) {
@@ -234,6 +244,8 @@
   let syncQueue = Promise.resolve();
   let employees = readStore(STORAGE.employees, defaultEmployees);
   let bookings = migrateBookings(readStore(STORAGE.bookings, createSeedBookings()));
+  let expenses = readStore(STORAGE.expenses, []);
+  let deletedExpenseIds = new Set(readStore(DELETED_EXPENSES_KEY, []).filter(id => typeof id === "string"));
   let deletedBookingIds = new Set(readStore(DELETED_BOOKINGS_KEY, []).filter(id => typeof id === "string"));
   let activeView = "dashboard";
   let activeInvoiceId = "";
@@ -313,7 +325,7 @@
     }});
   }
 
-  function appState() { return { bookings, employees, pricing, deletedBookingIds: [...deletedBookingIds] }; }
+  function appState() { return { bookings, employees, pricing, expenses, deletedBookingIds: [...deletedBookingIds], deletedExpenseIds: [...deletedExpenseIds] }; }
 
   function scheduleRemoteSync() {
     if (!session?.token || !remoteReady) return;
@@ -356,11 +368,15 @@
     }
     const local = appState(), remote = result.data;
     if (localStorage.getItem(CLEAR_PENDING_KEY) === "1" && session?.role === "admin") {
-      bookings = []; employees = []; pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
-      localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+      bookings = []; employees = []; expenses = []; deletedExpenseIds = new Set(); pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
+      localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.expenses, "[]"); localStorage.setItem(DELETED_EXPENSES_KEY, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
       remoteReady = true; scheduleRemoteSync(); return;
     }
     deletedBookingIds = new Set([...deletedBookingIds, ...(Array.isArray(remote.deletedBookingIds) ? remote.deletedBookingIds : [])]);
+    deletedExpenseIds = new Set([...deletedExpenseIds, ...(Array.isArray(remote.deletedExpenseIds) ? remote.deletedExpenseIds : [])]);
+    expenses = mergeById(remote.expenses, local.expenses, [...deletedExpenseIds]);
+    localStorage.setItem(STORAGE.expenses, JSON.stringify(expenses));
+    localStorage.setItem(DELETED_EXPENSES_KEY, JSON.stringify([...deletedExpenseIds]));
     localStorage.setItem(DELETED_BOOKINGS_KEY, JSON.stringify([...deletedBookingIds]));
     bookings = mergeById(remote.bookings, local.bookings, [...deletedBookingIds]);
     employees = mergeById(remote.employees, local.employees);
@@ -371,7 +387,7 @@
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     remoteReady = true;
-    if (importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length) scheduleRemoteSync();
+    if (importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
   }
 
   function setSession(value) {
@@ -431,11 +447,11 @@
   function formatDate(dateValue) {
     if (!dateValue) return "غير محدد";
     const date = new Date(`${dateValue}T12:00:00`);
-    return date.toLocaleDateString(settings.language === "en" ? "en-GB" : "ar-EG", { day: "numeric", month: "short", year: "numeric" });
+    return date.toLocaleDateString(settings.language === "en" ? "en-GB-u-nu-latn" : "ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" });
   }
 
   function updateClock() {
-    document.getElementById("currentDate").textContent = new Date().toLocaleDateString(settings.language === "ar" ? "ar-EG" : "en-US", { weekday: "long", day: "numeric", month: "long" });
+    document.getElementById("currentDate").textContent = new Date().toLocaleDateString(settings.language === "ar" ? "ar-EG-u-nu-latn" : "en-US-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
   }
 
   function applySession() {
@@ -451,14 +467,14 @@
     document.getElementById("sessionName").textContent = session.name;
     document.getElementById("sessionRole").textContent = isAdmin ? "مدير النظام" : "موظف كاشير";
     document.getElementById("userAvatar").textContent = session.name.charAt(0);
-    if (!isAdmin && ["employees", "reports", "pricing", "settings"].includes(activeView)) activeView = "dashboard";
+    if (!isAdmin && ["employees", "reports", "pricing", "settings", "schedule", "expenses"].includes(activeView)) activeView = "dashboard";
     switchView(activeView);
     renderAll();
   }
 
   function switchView(view) {
     if (!viewMeta[view]) view = "dashboard";
-    if (session?.role !== "admin" && ["employees", "reports", "pricing", "settings"].includes(view)) view = "dashboard";
+    if (session?.role !== "admin" && ["employees", "reports", "pricing", "settings", "schedule", "expenses"].includes(view)) view = "dashboard";
     activeView = view;
     document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
     document.querySelectorAll("[data-view-panel]").forEach(panel => {
@@ -468,8 +484,9 @@
     });
     document.getElementById("pageTitle").textContent = viewMeta[view][0];
     document.getElementById("pageSubtitle").textContent = viewMeta[view][1];
-    document.getElementById("appShell").classList.remove("menu-open");
     if (view === "reports") renderReports();
+    if (view === "schedule") renderSchedule();
+    if (view === "expenses") renderExpenses();
     if (view === "pricing") renderPricing();
     applySettings();
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -480,6 +497,8 @@
     renderBookings();
     renderEmployees();
     renderReports();
+    renderExpenses();
+    renderSchedule();
     renderPricing();
     populateBookingOptions();
     applySettings();
@@ -489,9 +508,9 @@
     const todayBookings = bookings.filter(booking => booking.date === localDate());
     const revenue = todayBookings.filter(isPaidBooking).reduce((sum, booking) => sum + Number(booking.total || 0), 0);
     const activeEmployees = employees.filter(employee => employee.active);
-    document.getElementById("dashToday").textContent = todayBookings.length;
+    document.getElementById("dashToday").textContent = formatDigits(todayBookings.length);
     document.getElementById("dashRevenue").textContent = formatMoney(revenue);
-    document.getElementById("dashEmployees").textContent = activeEmployees.length;
+    document.getElementById("dashEmployees").textContent = formatDigits(activeEmployees.length);
     const bookedToday = todayBookings.filter(item => item.status === "booked").length;
     document.getElementById("dashTodayHint").textContent = todayBookings.length ? formatCount(bookedToday, "حجز محجوز", "حجوزات محجوزة", "booked booking", "booked bookings") : "لا توجد حجوزات";
     document.getElementById("dashEmployeesHint").textContent = formatCount(activeEmployees.filter(item => item.role === "washer" && activeJobs(item.id) === 0).length, "متاح للتعيين", "متاحون للتعيين", "available for assignment");
@@ -500,9 +519,9 @@
     const latest = [...todayBookings].sort((a, b) => a.time.localeCompare(b.time)).slice(0, 6);
     dashboardList.innerHTML = latest.length ? latest.map(booking => `
       <div class="compact-row">
-        <span class="compact-icon">${escapeHtml(booking.time)}</span>
-        <span><strong>${escapeHtml(booking.customer)}</strong><small>${escapeHtml(booking.serviceName)} · ${escapeHtml(booking.vehicle)}</small></span>
-        <span class="compact-meta"><b>${statusLabels[booking.status]}</b><small>${escapeHtml(employeeName(booking.employeeId))}</small></span>
+        <span class="compact-icon">${escapeHtml(formatDigits(booking.time))}</span>
+        <span><strong>${escapeHtml(formatDigits(booking.customer))}</strong><small>${escapeHtml(formatDigits(booking.serviceName))} · ${escapeHtml(formatDigits(booking.vehicle))}</small></span>
+        <span class="compact-meta"><b>${statusLabels[booking.status]}</b><small>${escapeHtml(formatDigits(employeeName(booking.employeeId)))}</small></span>
       </div>`).join("") : '<div class="empty-box">لا توجد حجوزات اليوم</div>';
 
     const teamList = document.getElementById("dashboardTeam");
@@ -532,10 +551,10 @@
     body.innerHTML = visible.map(booking => {
       const cancelled = booking.status === "cancelled";
       return `<tr data-booking-id="${escapeHtml(booking.id)}">
-        <td data-label="رقم الحجز"><span class="booking-id">${escapeHtml(booking.id)}</span></td>
-        <td data-label="العميل"><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(booking.phone)}<br>${escapeHtml(booking.plate)}</span></td>
+        <td data-label="رقم الحجز"><span class="booking-id">${escapeHtml(formatDigits(booking.id))}</span></td>
+        <td data-label="العميل"><span class="cell-main">${escapeHtml(booking.customer)}</span><span class="cell-sub">${escapeHtml(formatDigits(booking.phone))}<br>${escapeHtml(formatDigits(booking.plate))}</span></td>
         <td data-label="الخدمة والسيارة"><span class="cell-main">${escapeHtml(booking.serviceName)}</span><span class="cell-sub">${escapeHtml(booking.vehicle)}</span></td>
-        <td data-label="الموعد"><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(booking.time)}</span></td>
+        <td data-label="الموعد"><span class="cell-main">${formatDate(booking.date)}</span><span class="cell-sub">${escapeHtml(formatDigits(booking.time))}</span></td>
         <td data-label="الموظف"><span class="cell-main">${escapeHtml(employeeName(booking.employeeId))}</span></td>
         <td data-label="الإجمالي"><span class="cell-main">${formatMoney(booking.total)}</span></td>
         <td data-label="طريقة الدفع">${escapeHtml(paymentLabels[booking.payment] || "غير محدد")}</td>
@@ -563,8 +582,8 @@
     grid.innerHTML = visible.length ? visible.map(employee => {
       const completed = completedJobs(employee.id);
       return `<article class="employee-card" data-employee-id="${escapeHtml(employee.id)}">
-        <div class="employee-card-head"><span class="employee-avatar">${escapeHtml(employee.name.charAt(0))}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.id)} · ${roleLabels[employee.role]}</small></div></div>
-        <div class="employee-info"><span>الهاتف<b>${escapeHtml(employee.phone)}</b></span><span>المنطقة<b>${escapeHtml(employee.zone)}</b></span><span>الوردية<b>${shiftLabels[employee.shift]}</b></span><span>الإنجاز<b>${formatCount(completed.length, "حجز", "حجوزات", "booking", "bookings")}</b></span></div>
+        <div class="employee-card-head"><span class="employee-avatar">${escapeHtml(employee.name.charAt(0))}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(formatDigits(employee.id))} · ${roleLabels[employee.role]}</small></div></div>
+        <div class="employee-info"><span>الهاتف<b>${escapeHtml(formatDigits(employee.phone))}</b></span><span>المنطقة<b>${escapeHtml(employee.zone)}</b></span><span>الوردية<b>${shiftLabels[employee.shift]}</b></span><span>الإنجاز<b>${formatCount(completed.length, "حجز", "حجوزات", "booking", "bookings")}</b></span></div>
         <div class="employee-card-foot"><span class="employee-state ${employee.active ? "active" : "inactive"}">${employee.active ? "نشط" : "موقوف"}</span><div class="employee-card-actions"><button class="row-action" type="button" data-employee-action="edit">تعديل</button><button class="row-action ${employee.active ? "danger" : "primary"}" type="button" data-employee-action="toggle">${employee.active ? "إيقاف" : "تفعيل"}</button></div></div>
       </article>`;
     }).join("") : '<div class="empty-box">لا توجد نتائج مطابقة</div>';
@@ -572,9 +591,9 @@
     const active = employees.filter(employee => employee.active);
     const busy = active.filter(employee => activeJobs(employee.id) > 0);
     const ranking = employees.map(employee => ({ name: employee.name, count: completedJobs(employee.id).length })).sort((a, b) => b.count - a.count);
-    document.getElementById("employeeTotal").textContent = employees.length;
-    document.getElementById("employeeActive").textContent = active.length;
-    document.getElementById("employeeBusy").textContent = busy.length;
+    document.getElementById("employeeTotal").textContent = formatDigits(employees.length);
+    document.getElementById("employeeActive").textContent = formatDigits(active.length);
+    document.getElementById("employeeBusy").textContent = formatDigits(busy.length);
     document.getElementById("employeeTop").textContent = ranking[0]?.count ? ranking[0].name : "—";
   }
 
@@ -588,12 +607,17 @@
     const source = getReportBookings();
     const paid = source.filter(isPaidBooking);
     const cancelled = source.filter(booking => booking.status === "cancelled");
+    const from = document.getElementById("reportFrom")?.value || localDate(-30), to = document.getElementById("reportTo")?.value || localDate();
+    const periodExpenses = expenses.filter(item => !deletedExpenseIds.has(item.id) && item.date >= from && item.date <= to);
     const revenue = paid.reduce((sum, booking) => sum + Number(booking.total || 0), 0);
+    const expenseTotal = periodExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    document.getElementById("reportExpenses").textContent = formatMoney(expenseTotal);
+    document.getElementById("reportNet").textContent = formatMoney(revenue - expenseTotal);
     const completion = source.length ? Math.round((paid.length / source.length) * 100) : 0;
-    document.getElementById("reportBookings").textContent = source.length;
+    document.getElementById("reportBookings").textContent = formatDigits(source.length);
     document.getElementById("reportRevenue").textContent = formatMoney(revenue);
-    document.getElementById("reportCompletion").textContent = `${completion}%`;
-    document.getElementById("reportCancelled").textContent = cancelled.length;
+    document.getElementById("reportCompletion").textContent = `${formatDigits(completion)}%`;
+    document.getElementById("reportCancelled").textContent = formatDigits(cancelled.length);
 
     const byService = new Map();
     source.forEach(booking => {
@@ -621,14 +645,14 @@
       const jobs = paid.filter(booking => booking.employeeId === employee.id);
       return { employee, count: jobs.length, revenue: jobs.reduce((sum, booking) => sum + Number(booking.total || 0), 0) };
     }).sort((a, b) => b.count - a.count);
-    document.getElementById("employeeReport").innerHTML = performance.map(item => `<div class="performance-row"><span class="team-avatar">${escapeHtml(item.employee.name.charAt(0))}</span><span><strong>${escapeHtml(item.employee.name)}</strong><small>${formatCount(item.count, "حجز مدفوع", "حجوزات مدفوعة", "paid booking", "paid bookings")}</small></span><b>${formatMoney(item.revenue)}</b></div>`).join("");
+    document.getElementById("employeeReport").innerHTML = performance.map(item => `<div class="performance-row"><span class="team-avatar">${escapeHtml(formatDigits(item.employee.name.charAt(0)))}</span><span><strong>${escapeHtml(formatDigits(item.employee.name))}</strong><small>${formatCount(item.count, "حجز مدفوع", "حجوزات مدفوعة", "paid booking", "paid bookings")}</small></span><b>${formatMoney(item.revenue)}</b></div>`).join("");
   }
 
   function renderBars(elementId, entries) {
     const target = document.getElementById(elementId);
     if (!target) return;
     const max = Math.max(1, ...entries.map(item => item.count));
-    target.innerHTML = entries.length ? entries.map(item => `<div class="bar-row"><span>${escapeHtml(item.name)}</span><div class="bar-track"><div class="bar-fill" style="width:${(item.count / max) * 100}%"></div></div><b>${item.count}</b></div>`).join("") : '<div class="empty-box">لا توجد بيانات خلال الفترة</div>';
+    target.innerHTML = entries.length ? entries.map(item => `<div class="bar-row"><span>${escapeHtml(item.name)}</span><div class="bar-track"><div class="bar-fill" style="width:${(item.count / max) * 100}%"></div></div><b>${formatDigits(item.count)}</b></div>`).join("") : '<div class="empty-box">لا توجد بيانات خلال الفترة</div>';
   }
 
   function populateBookingOptions() {
@@ -649,6 +673,55 @@
   function calculateBookingTotal() {
     const price = configuredPrice(document.getElementById("serviceType").value, document.getElementById("vehicleType").value);
     document.getElementById("bookingTotal").value = price === null ? "" : price;
+  }
+
+  function timeMinutes(value) {
+    const [hours, minutes] = String(value || "0:0").split(":").map(Number);
+    return hours * 60 + minutes;
+  }
+
+  function bookingMinutes(booking) { return Number(booking.durationMinutes) || 60; }
+
+  function renderSchedule() {
+    const grid = document.getElementById("scheduleGrid");
+    if (!grid) return;
+    const dateInput = document.getElementById("scheduleDate");
+    if (dateInput && !dateInput.value) dateInput.value = localDate();
+    const date = dateInput?.value || localDate();
+    const dayBookings = bookings.filter(item => item.date === date && item.status === "booked");
+    const workers = employees.filter(employee => employee.active && employee.role === "washer");
+    const capacity = workers.length ? workers : [null];
+    const slots = [];
+    for (let minute = 8 * 60; minute <= 20 * 60; minute += 30) {
+      const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+      const overlaps = dayBookings.filter(booking => timeMinutes(booking.time) < minute + 30 && timeMinutes(booking.time) + bookingMinutes(booking) > minute);
+      const busyIds = new Set(overlaps.filter(booking => booking.employeeId && workers.some(worker => worker.id === booking.employeeId)).map(booking => booking.employeeId));
+      const busy = Math.min(capacity.length, workers.length ? busyIds.size + overlaps.filter(booking => !booking.employeeId).length : (overlaps.length ? 1 : 0));
+      const available = Math.max(0, capacity.length - busy);
+      const startingHere = dayBookings.filter(booking => booking.time === time);
+      slots.push(`<article class="schedule-slot ${available === 0 ? "full" : ""}"><div class="schedule-slot-head"><strong>${formatDigits(time)}</strong><span>${available ? `${formatDigits(available)} ${settings.language === "en" ? "available" : "متاح"}` : (settings.language === "en" ? "Full" : "ممتلئ")}</span></div>${startingHere.map(booking => `<div class="schedule-appointment"><strong>${escapeHtml(formatDigits(booking.customer))}</strong><span>${escapeHtml(formatDigits(booking.serviceName))} · ${escapeHtml(formatDigits(employeeName(booking.employeeId)))}</span></div>`).join("")}${available ? `<button class="schedule-add" type="button" data-schedule-time="${time}">${settings.language === "en" ? "+ Add booking" : "+ حجز في الموعد"}</button>` : ""}</article>`);
+    }
+    const totalAvailable = slots.reduce((sum, html) => sum + (html.includes("data-schedule-time") ? 1 : 0), 0);
+    document.getElementById("scheduleSummary").textContent = settings.language === "en"
+      ? `${formatDigits(dayBookings.length)} bookings on this day · ${formatDigits(totalAvailable)} available half-hour slots · ${formatDigits(workers.length)} active wash specialists`
+      : `${formatDigits(dayBookings.length)} حجوزات في هذا اليوم · ${formatDigits(totalAvailable)} فترة نصف ساعة متاحة · ${formatDigits(workers.length)} مختصين نشطين`;
+    grid.innerHTML = slots.join("");
+  }
+
+  function renderExpenses() {
+    const body = document.getElementById("expensesTableBody");
+    if (!body) return;
+    const visible = expenses.filter(item => !deletedExpenseIds.has(item.id)).sort((a, b) => `${b.date}${b.id}`.localeCompare(`${a.date}${a.id}`));
+    body.innerHTML = visible.length ? visible.map(item => `<tr><td>${formatDate(item.date)}</td><td>${escapeHtml(formatDigits(item.description))}</td><td>${formatMoney(item.amount)}</td><td><button class="row-action expense-delete" type="button" data-expense-delete="${escapeHtml(item.id)}">${settings.language === "en" ? "Delete" : "حذف"}</button></td></tr>`).join("") : `<tr><td colspan="4"><div class="empty-box">${settings.language === "en" ? "No expenses recorded" : "لا توجد مصروفات مسجلة"}</div></td></tr>`;
+    document.getElementById("expensesCount").textContent = formatCount(visible.length, "مصروف", "مصروفات", "expense", "expenses");
+    document.getElementById("expensesTotal").textContent = formatMoney(visible.reduce((sum, item) => sum + Number(item.amount || 0), 0));
+  }
+
+  function saveExpenses() {
+    expenses = expenses.filter(item => !deletedExpenseIds.has(item.id));
+    localStorage.setItem(STORAGE.expenses, JSON.stringify(expenses));
+    localStorage.setItem(DELETED_EXPENSES_KEY, JSON.stringify([...deletedExpenseIds]));
+    scheduleRemoteSync();
   }
 
   function renderPricing() {
@@ -683,7 +756,7 @@
     if (!["bookingModal", "employeeModal", "confirmModal"].some(modalId => !document.getElementById(modalId).hidden)) document.body.style.overflow = "";
   }
 
-  function openBookingForm(id = "") {
+  function openBookingForm(id = "", defaults = {}) {
     populateBookingOptions();
     const booking = id ? bookingById(id) : null;
     document.getElementById("bookingModalTitle").textContent = booking ? "تعديل الحجز" : "إضافة حجز جديد";
@@ -693,8 +766,8 @@
     document.getElementById("vehiclePlate").value = booking?.plate || "";
     document.getElementById("vehicleType").value = categoryIdFor(booking?.vehicle) || categories[0]?.id || "";
     document.getElementById("serviceType").value = services.some(item => item.id === booking?.serviceId) ? booking.serviceId : (services[0]?.id || "");
-    document.getElementById("bookingDate").value = booking?.date || localDate();
-    document.getElementById("bookingTime").value = booking?.time || new Date().toTimeString().slice(0, 5);
+    document.getElementById("bookingDate").value = booking?.date || defaults.date || localDate();
+    document.getElementById("bookingTime").value = booking?.time || defaults.time || new Date().toTimeString().slice(0, 5);
     document.getElementById("assignedEmployee").value = booking?.employeeId || "";
     document.getElementById("paymentMethod").value = booking?.payment || settings.payment || "cash";
     document.getElementById("defaultPayment").value = settings.payment || "cash";
@@ -756,6 +829,9 @@
   function reportData() {
     const source = getReportBookings(), paid = source.filter(isPaidBooking);
     const revenue = paid.reduce((sum, b) => sum + Number(b.total || 0), 0);
+    const from = document.getElementById("reportFrom")?.value || localDate(-30), to = document.getElementById("reportTo")?.value || localDate();
+    const periodExpenses = expenses.filter(item => !deletedExpenseIds.has(item.id) && item.date >= from && item.date <= to);
+    const expenseTotal = periodExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const cancelled = source.filter(b => b.status === "cancelled");
     const group = (items, label, amount) => {
       const map = new Map();
@@ -766,7 +842,7 @@
       return [...map.values()];
     };
     return {
-      source, paid, revenue, cancelled,
+      source, paid, revenue, cancelled, expenses: periodExpenses, expenseTotal, net: revenue - expenseTotal,
       payments: group(paid, b => paymentLabels[b.payment] || "غير محدد", b => Number(b.total || 0)),
       services: group(source, b => b.serviceName || "خدمة سابقة"),
       vehicles: group(source, b => b.vehicle || "غير محدد"),
@@ -805,19 +881,19 @@
   function reportRows() {
     const d=reportData(), from=document.getElementById("reportFrom").value || localDate(-30), to=document.getElementById("reportTo").value || localDate();
     const english = settings.language === "en";
-    const fromLabel = english ? new Date(from + "T12:00:00").toLocaleDateString("en-GB") : from;
-    const toLabel = english ? new Date(to + "T12:00:00").toLocaleDateString("en-GB") : to;
+    const fromLabel = english ? new Date(from + "T12:00:00").toLocaleDateString("en-GB-u-nu-latn") : from;
+    const toLabel = english ? new Date(to + "T12:00:00").toLocaleDateString("en-GB-u-nu-latn") : to;
     return { d, rows: english ? [
       [settings.name,"Bookings report","From " + fromLabel,"To " + toLabel],[],["Metric","Value"],
       ["Total bookings",d.source.length],["Paid revenue (EGP)",d.revenue],["Cancelled bookings",d.cancelled.length],
-      ["Recorded payments",d.paid.length],[],["Payment method","Paid bookings","Revenue (EGP)"],
+      ["Recorded payments",d.paid.length],["Expenses (EGP)",d.expenseTotal],["Net operating (EGP)",d.net],[],["Expenses","Date","Amount (EGP)"],...d.expenses.map(item=>[item.description,item.date,item.amount]),[],["Payment method","Paid bookings","Revenue (EGP)"],
       ...d.payments.map(x=>[translate(x.name),x.count,x.amount]),[],["Services","Bookings"],...d.services.map(x=>[translate(x.name),x.count]),
       [],["Vehicle categories","Bookings"],...d.vehicles.map(x=>[translate(x.name),x.count]),[],
       ["Employee performance","Paid bookings","Revenue (EGP)"],...d.employees.map(x=>[x.name,x.count,x.amount])
     ] : [
       [settings.name,"تقرير الحجوزات","من "+from,"إلى "+to],[],["المؤشر","القيمة"],
       ["إجمالي الحجوزات",d.source.length],["الإيرادات المدفوعة (ج.م)",d.revenue],["الحجوزات الملغاة",d.cancelled.length],
-      ["عدد المدفوعات المسجلة",d.paid.length],[],["طرق الدفع","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],
+      ["عدد المدفوعات المسجلة",d.paid.length],["المصروفات (ج.م)",d.expenseTotal],["صافي التشغيل (ج.م)",d.net],[],["المصروفات","التاريخ","المبلغ (ج.م)"],...d.expenses.map(item=>[item.description,item.date,item.amount]),[],["طرق الدفع","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],
       ...d.payments.map(x=>[x.name,x.count,x.amount]),[],["الخدمات","عدد الحجوزات"],...d.services.map(x=>[x.name,x.count]),
       [],["فئات السيارات","عدد الحجوزات"],...d.vehicles.map(x=>[x.name,x.count]),[],
       ["أداء الموظفين","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],...d.employees.map(x=>[x.name,x.count,x.amount])
@@ -876,26 +952,26 @@
     const b = bookingById(id);
     if (!b) return;
     const english = language === "en";
-    const number = "AY-INV-" + b.id;
+    const number = "AY-INV-" + formatDigits(b.id);
     const labels = english
       ? ["Booking number", "Customer", "Phone", "License plate", "Vehicle category", "Service", "Appointment", "Payment method", "Payment status"]
       : ["رقم الحجز", "العميل", "الهاتف", "لوحة السيارة", "فئة السيارة", "الخدمة", "موعد الحجز", "طريقة الدفع", "حالة الدفع"];
     const translateValue = value => english ? (translations[value] || value) : value;
-    const date = b.date ? new Date(`${b.date}T12:00:00`).toLocaleDateString(english ? "en-GB" : "ar-EG", { day: "numeric", month: "long", year: "numeric" }) : "—";
+    const date = b.date ? new Date(`${b.date}T12:00:00`).toLocaleDateString(english ? "en-GB-u-nu-latn" : "ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) : "—";
     const rows = [
-      [labels[0], b.id], [labels[1], b.customer], [labels[2], b.phone], [labels[3], b.plate],
+      [labels[0], formatDigits(b.id)], [labels[1], formatDigits(b.customer)], [labels[2], formatDigits(b.phone)], [labels[3], formatDigits(b.plate)],
       [labels[4], translateValue(b.vehicle)], [labels[5], translateValue(b.pricingSnapshot?.serviceName || b.serviceName)],
-      [labels[6], `${date} - ${b.time}`], [labels[7], translateValue(paymentLabels[b.payment] || "غير محدد")],
+      [labels[6], `${date} - ${formatDigits(b.time)}`], [labels[7], translateValue(paymentLabels[b.payment] || "غير محدد")],
       [labels[8], translateValue(paymentStatusLabels[b.paymentStatus] || paymentStatusLabels.unknown)]
     ];
     const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
-    const amount = new Intl.NumberFormat(english ? "en-EG" : "ar-EG", { maximumFractionDigits: 2 }).format(Number(b.total) || 0);
+    const amount = new Intl.NumberFormat(english ? "en-EG-u-nu-latn" : "ar-EG-u-nu-latn", { maximumFractionDigits: 2 }).format(Number(b.total) || 0);
     const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>' + (english ? "Booking invoice" : "فاتورة حجز") + '</div></div></header><h2>' + (english ? "Invoice number " : "فاتورة رقم ") + escapeHtml(number) + '</h2><table><tbody>' +
-      rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1] || "—") + '</td></tr>').join("") +
+      rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(formatDigits(row[1] || "—")) + '</td></tr>').join("") +
       '</tbody></table><p class="amount">' + (english ? "Total: " + amount + " EGP" : "الإجمالي: " + amount + " ج.م") + '</p><p class="muted">' + (english ? "Booking status: " : "حالة الحجز: ") + escapeHtml(translateValue(statusLabels[b.status] || "محجوز")) + '</p>';
     const invoiceView = document.getElementById("invoiceView");
     invoiceView.setAttribute("dir", english ? "ltr" : "rtl");
-    invoiceView.setAttribute("lang", language);
+    invoiceView.setAttribute("lang", language === "ar" ? "ar-EG-u-nu-latn" : "en-EG-u-nu-latn");
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
       const viewport = document.querySelector('meta[name="viewport"]');
       const deviceWidth = Math.max(320, Math.round(window.screen.width || window.innerWidth));
@@ -933,13 +1009,13 @@
     const rows=result.rows.map((row,i)=>"<tr>"+row.map(v=>i===0?"<th>"+escapeHtml(v)+"</th>":"<td>"+escapeHtml(v)+"</td>").join("")+"</tr>").join("");
     const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
     const english = settings.language === "en";
-    const fromLabel = english ? new Date(from + "T12:00:00").toLocaleDateString("en-GB") : from;
-    const toLabel = english ? new Date(to + "T12:00:00").toLocaleDateString("en-GB") : to;
+    const fromLabel = english ? new Date(from + "T12:00:00").toLocaleDateString("en-GB-u-nu-latn") : from;
+    const toLabel = english ? new Date(to + "T12:00:00").toLocaleDateString("en-GB-u-nu-latn") : to;
     const range = english ? "Bookings report from " + fromLabel + " to " + toLabel : "تقرير الحجوزات من " + fromLabel + " إلى " + toLabel;
     const contents='<header class="brand"><img src="'+escapeHtml(logoSrc)+'" alt=""><div class="brand-copy"><h1>'+escapeHtml(settings.name)+'</h1><div>'+escapeHtml(range)+'</div></div></header><table><tbody>'+rows+'</tbody></table>';
     const summary = english
-      ? `${settings.name}: ${d.source.length} bookings, paid revenue ${formatMoney(d.revenue)}, ${d.cancelled.length} cancelled.`
-      : `تقرير ${settings.name}: ${d.source.length} حجز، الإيرادات المدفوعة ${d.revenue} جنيه، الملغاة ${d.cancelled.length}`;
+      ? `${settings.name}: ${formatDigits(d.source.length)} bookings, revenue ${formatMoney(d.revenue)}, expenses ${formatMoney(d.expenseTotal)}, net ${formatMoney(d.net)}.`
+      : `تقرير ${settings.name}: ${formatDigits(d.source.length)} حجز، الإيرادات ${formatMoney(d.revenue)}، المصروفات ${formatMoney(d.expenseTotal)}، صافي التشغيل ${formatMoney(d.net)}`;
     printableDocument(english ? settings.name + " report" : "تقرير " + settings.name, contents, summary);
   }
 
@@ -994,10 +1070,10 @@
       settings.language === "ar" ? "سيتم حذف كل الحجوزات والموظفين والخدمات والأسعار من المتصفح وقاعدة البيانات السحابية. لا يمكن التراجع عن هذا الإجراء." : "All bookings, employees, services, and prices will be deleted from this browser and cloud database. This cannot be undone.",
       settings.language === "ar" ? "مسح كل البيانات" : "Clear all data",
       async () => {
-        bookings = []; employees = []; pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
+        bookings = []; employees = []; expenses = []; deletedExpenseIds = new Set(); localStorage.removeItem(DELETED_EXPENSES_KEY); pricing = { categories: [], services: [], prices: {} }; services = pricing.services; categories = pricing.categories;
         localStorage.setItem(CLEAR_PENDING_KEY, "1");
         localStorage.setItem(DATA_CLEARED_KEY, "1");
-        localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
+        localStorage.setItem(STORAGE.bookings, "[]"); localStorage.setItem(STORAGE.employees, "[]"); localStorage.setItem(STORAGE.expenses, "[]"); localStorage.setItem(DELETED_EXPENSES_KEY, "[]"); localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
         clearTimeout(syncTimer);
         try { await pushRemoteState(); renderAll(); showToast(settings.language === "ar" ? "تم مسح كل البيانات" : "All data cleared"); }
         catch { scheduleRemoteSync(); showToast(settings.language === "ar" ? "تعذر تحديث قاعدة البيانات السحابية، ستتم إعادة المحاولة عند عودة الاتصال" : "Cloud update failed; it will retry when connected"); }
@@ -1047,6 +1123,10 @@
     document.querySelectorAll("[data-go-view]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.goView)));
     document.querySelectorAll("[data-open-booking]").forEach(button => button.addEventListener("click", () => openBookingForm()));
     document.getElementById("mobileMenu").addEventListener("click", () => document.getElementById("appShell").classList.toggle("menu-open"));
+    document.addEventListener("click", event => {
+      const shell = document.getElementById("appShell");
+      if (window.matchMedia("(max-width: 900px)").matches && shell.classList.contains("menu-open") && !event.target.closest("#sidebar, #mobileMenu")) shell.classList.remove("menu-open");
+    });
 
     document.querySelectorAll("[data-close-modal]").forEach(button => button.addEventListener("click", () => closeModal(button.dataset.closeModal)));
     document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEventListener("click", event => {
@@ -1058,6 +1138,35 @@
     });
 
     document.getElementById("serviceType").addEventListener("change", calculateBookingTotal);
+    document.getElementById("scheduleDate").addEventListener("change", renderSchedule);
+    document.getElementById("scheduleGrid").addEventListener("click", event => {
+      const button = event.target.closest("[data-schedule-time]");
+      if (button) openBookingForm("", { date: document.getElementById("scheduleDate").value || localDate(), time: button.dataset.scheduleTime });
+    });
+    document.getElementById("expenseForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const description = document.getElementById("expenseDescription").value.trim();
+      const amount = Number(document.getElementById("expenseAmount").value);
+      const date = document.getElementById("expenseDate").value;
+      if (!description || !Number.isFinite(amount) || amount <= 0 || !date) return;
+      expenses.unshift({ id: "EXP-" + Date.now(), description, amount, date, createdAt: new Date().toISOString() });
+      saveExpenses();
+      event.currentTarget.reset();
+      document.getElementById("expenseDate").value = localDate();
+      renderExpenses(); renderReports();
+      showToast("تم تسجيل المصروف");
+    });
+    document.getElementById("expensesTableBody").addEventListener("click", event => {
+      const button = event.target.closest("[data-expense-delete]");
+      if (!button) return;
+      const id = button.dataset.expenseDelete;
+      confirmAction(settings.language === "en" ? "Delete expense" : "حذف المصروف", settings.language === "en" ? "Delete this expense?" : "حذف هذا المصروف؟", settings.language === "en" ? "Delete" : "حذف", () => {
+        deletedExpenseIds.add(id);
+        expenses = expenses.filter(item => item.id !== id);
+        saveExpenses(); renderExpenses(); renderReports();
+        showToast("تم حذف المصروف");
+      });
+    });
     document.getElementById("pricingTableHead").addEventListener("change", event => {
       const input = event.target;
       if (!input.matches("[data-category-name]") || !input.value.trim()) return;
@@ -1151,6 +1260,7 @@
         date: document.getElementById("bookingDate").value,
         time: document.getElementById("bookingTime").value,
         employeeId: document.getElementById("assignedEmployee").value,
+        durationMinutes: Number(existing?.durationMinutes) || 60,
         payment: document.getElementById("paymentMethod").value,
         total: existing ? (Number.isFinite(originalTotal) ? originalTotal : 0) : unitPrice,
         pricingSnapshot: existing?.pricingSnapshot || {
@@ -1164,6 +1274,17 @@
         notes: document.getElementById("bookingNotes").value.trim(),
         updatedAt: new Date().toISOString()
       });
+      const employeeId = document.getElementById("assignedEmployee").value;
+      const start = timeMinutes(record.time), end = start + bookingMinutes(record);
+      const overlaps = bookings.filter(item => item.id !== record.id && item.status === "booked" && item.date === record.date && timeMinutes(item.time) < end && timeMinutes(item.time) + bookingMinutes(item) > start);
+      if (employeeId && overlaps.some(item => !item.employeeId || item.employeeId === employeeId)) {
+        showToast("هذا الموظف لديه حجز آخر في نفس الفترة."); return;
+      }
+      if (!employeeId) {
+        const capacity = Math.max(1, employees.filter(employee => employee.active && employee.role === "washer").length);
+        const occupied = new Set(overlaps.map(item => item.employeeId || `unassigned-${item.id}`)).size;
+        if (occupied >= capacity) { showToast("لا توجد فترات متاحة"); return; }
+      }
       if (!record.customer || !record.plate || !record.date || !record.time) {
         showToast("أكمل بيانات الحجز المطلوبة");
         return;
@@ -1271,6 +1392,8 @@
 
     window.addEventListener("storage", event => {
       if (event.key === DELETED_BOOKINGS_KEY) deletedBookingIds = new Set(readStore(DELETED_BOOKINGS_KEY, []));
+      if (event.key === DELETED_EXPENSES_KEY) deletedExpenseIds = new Set(readStore(DELETED_EXPENSES_KEY, []));
+      if (event.key === STORAGE.expenses) expenses = readStore(STORAGE.expenses, []).filter(expense => !deletedExpenseIds.has(expense.id));
       if (event.key === STORAGE.bookings) bookings = readStore(STORAGE.bookings, createSeedBookings()).filter(booking => !deletedBookingIds.has(booking.id));
       if (event.key === STORAGE.employees) employees = readStore(STORAGE.employees, defaultEmployees);
       renderAll();
@@ -1285,6 +1408,8 @@
     localeObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title", "alt", "data-label"] });
     document.getElementById("reportFrom").value = localDate(-30);
     document.getElementById("reportTo").value = localDate();
+    document.getElementById("scheduleDate").value = localDate();
+    document.getElementById("expenseDate").value = localDate();
     updateClock();
     applySettings();
     bindEvents();
