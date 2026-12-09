@@ -549,6 +549,6 @@ html[data-theme="dark"] .invoice-view { background: #171717; color: #222; }
   body > #invoiceView:not([hidden]) { display: block !important; }
   .invoice-view { min-height: 0; padding: 0; background: #fff !important; }
   .invoice-actions, .invoice-print-help { display: none !important; }
-  .invoice-paper { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .invoice-paper { width: 100%; max-width: none; margin: 0; padding: 12mm 10mm; border: 0; border-radius: 0; box-shadow: none; }
   .invoice-paper tr, .invoice-paper .brand, .invoice-paper .amount { break-inside: avoid; page-break-inside: avoid; }
 }
