@@ -159,6 +159,7 @@
   let bookings = migrateBookings(readStore(STORAGE.bookings, createSeedBookings()));
   let deletedBookingIds = new Set(readStore(DELETED_BOOKINGS_KEY, []).filter(id => typeof id === "string"));
   let activeView = "dashboard";
+  let activeInvoiceId = "";
   let confirmCallback = null;
   let toastTimer = 0;
 
@@ -777,31 +778,67 @@
       popup.addEventListener("orientationchange", fitInvoiceToDevice);
     }
   }
-  function openInvoice(id) {
-    const b=bookingById(id); if(!b)return;
+  function renderInvoice(id, language) {
+    const b = bookingById(id);
+    if (!b) return;
+    const english = language === "en";
     const number = "AY-INV-" + b.id;
+    const labels = english
+      ? ["Booking number", "Customer", "Phone", "License plate", "Vehicle category", "Service", "Appointment", "Payment method", "Payment status"]
+      : ["رقم الحجز", "العميل", "الهاتف", "لوحة السيارة", "فئة السيارة", "الخدمة", "موعد الحجز", "طريقة الدفع", "حالة الدفع"];
+    const valueTranslations = {
+      "سيدان":"Sedan", "دفع رباعي":"SUV", "كبيرة":"Large", "سيارة صغيرة (سيدان)":"Small car (sedan)",
+      "سيارة وسط (جيب صغير)":"Medium car (compact SUV)", "سيارة كبيرة (عائلية)":"Large family car",
+      "غسيل خارجي":"Exterior wash", "غسيل متكامل":"Full wash", "عناية بريميوم":"Premium care", "غسيل VIP داخل وخارج":"VIP interior and exterior wash",
+      "نقداً":"Cash", "بطاقة بنكية":"Bank card", "محفظة إلكترونية":"Digital wallet", "غير محدد":"Not specified",
+      "مدفوع":"Paid", "غير مدفوع":"Unpaid", "غير مسجل":"Not recorded", "محجوز":"Booked", "ملغي":"Cancelled"
+    };
+    const translateValue = value => english ? (valueTranslations[value] || value) : value;
+    const date = b.date ? new Date(`${b.date}T12:00:00`).toLocaleDateString(english ? "en-GB" : "ar-EG", { day: "numeric", month: "long", year: "numeric" }) : "—";
     const rows = [
-      ["رقم الحجز", b.id], ["العميل", b.customer], ["الهاتف", b.phone], ["لوحة السيارة", b.plate],
-      ["فئة السيارة", b.vehicle], ["الخدمة", b.pricingSnapshot?.serviceName || b.serviceName],
-      ["موعد الحجز", formatDate(b.date) + " - " + b.time], ["طريقة الدفع", paymentLabels[b.payment] || "غير محدد"],
-      ["حالة الدفع", paymentStatusLabels[b.paymentStatus] || paymentStatusLabels.unknown]
+      [labels[0], b.id], [labels[1], b.customer], [labels[2], b.phone], [labels[3], b.plate],
+      [labels[4], translateValue(b.vehicle)], [labels[5], translateValue(b.pricingSnapshot?.serviceName || b.serviceName)],
+      [labels[6], `${date} - ${b.time}`], [labels[7], translateValue(paymentLabels[b.payment] || "غير محدد")],
+      [labels[8], translateValue(paymentStatusLabels[b.paymentStatus] || paymentStatusLabels.unknown)]
     ];
     const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
-    const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>فاتورة حجز</div></div></header><h2>فاتورة رقم ' + escapeHtml(number) + '</h2><table><tbody>' +
+    const amount = new Intl.NumberFormat(english ? "en-EG" : "ar-EG", { maximumFractionDigits: 2 }).format(Number(b.total) || 0);
+    const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>' + (english ? "Booking invoice" : "فاتورة حجز") + '</div></div></header><h2>' + (english ? "Invoice number " : "فاتورة رقم ") + escapeHtml(number) + '</h2><table><tbody>' +
       rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1] || "—") + '</td></tr>').join("") +
-      '</tbody></table><p class="amount">الإجمالي: ' + (Number(b.total) || 0) + ' ج.م</p><p class="muted">حالة الحجز: ' + escapeHtml(statusLabels[b.status] || "محجوز") + '</p>';
+      '</tbody></table><p class="amount">' + (english ? "Total: " + amount + " EGP" : "الإجمالي: " + amount + " ج.م") + '</p><p class="muted">' + (english ? "Booking status: " : "حالة الحجز: ") + escapeHtml(translateValue(statusLabels[b.status] || "محجوز")) + '</p>';
+    const invoiceView = document.getElementById("invoiceView");
+    invoiceView.setAttribute("dir", english ? "ltr" : "rtl");
+    invoiceView.setAttribute("lang", language);
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
       const viewport = document.querySelector('meta[name="viewport"]');
       const deviceWidth = Math.max(320, Math.round(window.screen.width || window.innerWidth));
       if (viewport) viewport.content = "width=" + deviceWidth + ", initial-scale=1, viewport-fit=cover";
     }
     document.getElementById("invoicePaper").innerHTML = contents;
+    const backButton = document.getElementById("invoiceBack");
+    const printButton = document.getElementById("invoicePrint");
+    const shareButton = document.getElementById("invoiceShare");
+    document.getElementById("invoiceLanguageLabel").textContent = english ? "Invoice language" : "لغة الفاتورة";
+    backButton.textContent = english ? "Back to system" : "العودة للنظام";
+    printButton.textContent = english ? "Save or print PDF" : "حفظ أو طباعة PDF";
+    shareButton.textContent = english ? "Share details" : "مشاركة التفاصيل";
+    document.querySelector(".invoice-print-help").textContent = english
+      ? "To save the invoice as PDF, choose Save as PDF or save it to your files after printing."
+      : "لحفظ الفاتورة PDF: اضغط «حفظ أو طباعة PDF»، ثم اختر حفظ كـ PDF أو حفظ في الملفات.";
+    shareButton.dataset.title = (english ? "Invoice " : "فاتورة ") + number;
+    shareButton.dataset.share = english
+      ? `${settings.name} - Invoice ${number}\nCustomer: ${b.customer}\nTotal: ${amount} EGP`
+      : `${settings.name} - فاتورة ${number}\nالعميل: ${b.customer}\nالإجمالي: ${amount} ج.م`;
+    document.title = "invoice-" + b.id;
+  }
+
+  function openInvoice(id) {
+    const b = bookingById(id); if (!b) return;
+    activeInvoiceId = id;
+    document.getElementById("invoiceLanguage").value = settings.language;
+    renderInvoice(id, settings.language);
     document.getElementById("invoiceView").hidden = false;
     document.getElementById("appShell").hidden = true;
-    const shareButton = document.getElementById("invoiceShare");
-    shareButton.dataset.title = "فاتورة " + number;
-    shareButton.dataset.share = settings.name + " - فاتورة " + number + "\nالعميل: " + b.customer + "\nالإجمالي: " + (Number(b.total) || 0) + " ج.م";
-    document.title = "invoice-" + b.id;
     window.scrollTo(0, 0);
   }
   function exportReportPdf() {
@@ -822,8 +859,12 @@
     document.getElementById("invoiceBack").addEventListener("click", () => {
       document.getElementById("invoiceView").hidden = true;
       document.getElementById("appShell").hidden = false;
+      activeInvoiceId = "";
+      const viewport = document.querySelector('meta[name="viewport"]');
+      if (viewport) viewport.content = "width=device-width, initial-scale=1, viewport-fit=cover";
       applySettings();
     });
+    document.getElementById("invoiceLanguage").addEventListener("change", event => renderInvoice(activeInvoiceId, event.currentTarget.value));
     document.getElementById("invoicePrint").addEventListener("click", () => window.print());
     document.getElementById("invoiceShare").addEventListener("click", async event => {
       const button = event.currentTarget;

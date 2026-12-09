@@ -209,7 +209,11 @@
   <section class="invoice-view" id="invoiceView" hidden aria-label="فاتورة الحجز">
     <div class="invoice-actions">
       <button class="ghost-button" id="invoiceBack" type="button">العودة للنظام</button>
-      <div><button class="primary-button" id="invoicePrint" type="button">حفظ أو طباعة PDF</button><button class="ghost-button" id="invoiceShare" type="button">مشاركة التفاصيل</button></div>
+      <div class="invoice-action-controls">
+        <label class="invoice-language-choice"><span id="invoiceLanguageLabel">لغة الفاتورة</span><select id="invoiceLanguage"><option value="ar">العربية</option><option value="en">English</option></select></label>
+        <button class="primary-button" id="invoicePrint" type="button">حفظ أو طباعة PDF</button>
+        <button class="ghost-button" id="invoiceShare" type="button">مشاركة التفاصيل</button>
+      </div>
     </div>
     <p class="invoice-print-help">لحفظ الفاتورة PDF: اضغط «حفظ أو طباعة PDF»، ثم اختر حفظ كـ PDF أو حفظ في الملفات.</p>
     <main class="invoice-paper paper" id="invoicePaper"></main>
