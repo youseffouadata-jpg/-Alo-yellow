@@ -522,7 +522,7 @@ html[data-theme="dark"] .dark-mode-option { background: #2d2d2d; border-color: v
 .invoice-paper .brand h1 { margin: 0; font-size: 22px; }
 .invoice-paper .brand-copy { flex: 1; }
 .invoice-paper h2 { margin: 0 0 14px; font-size: 19px; }
-.invoice-paper table { width: 100%; margin: 12px 0 18px; border-collapse: collapse; table-layout: fixed; }
+.invoice-paper table { width: 100%; min-width: 0; max-width: 100%; margin: 12px 0 18px; border-collapse: collapse; table-layout: fixed; }
 .invoice-paper th, .invoice-paper td { padding: 10px; border: 1px solid #e5e7eb; text-align: right; vertical-align: top; overflow-wrap: anywhere; }
 .invoice-paper th { width: 36%; background: #f5f6f7; }
 .invoice-paper .amount { color: #e6007e; font-size: 23px; font-weight: 800; }
