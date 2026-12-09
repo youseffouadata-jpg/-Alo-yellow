@@ -768,11 +768,14 @@
     const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>فاتورة حجز</div></div></header><h2>فاتورة رقم ' + escapeHtml(number) + '</h2><table><tbody>' +
       rows.map(row => '<tr><th>' + escapeHtml(row[0]) + '</th><td>' + escapeHtml(row[1] || "—") + '</td></tr>').join("") +
       '</tbody></table><p class="amount">الإجمالي: ' + (Number(b.total) || 0) + ' ج.م</p><p class="muted">حالة الحجز: ' + escapeHtml(statusLabels[b.status] || "محجوز") + '</p>';
-    const mobileHelp = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-      ? '<p class="print-help">للحفظ PDF: اضغط الزر، ثم اختر حفظ في الملفات على iPhone أو Save as PDF على Android.</p>' : '';
-    const actions = '<div class="actions"><button onclick="window.print()">حفظ أو طباعة PDF</button>' +
-      '<button id="shareButton" data-title="' + escapeHtml("فاتورة " + number) + '" data-share="' + escapeHtml(settings.name + " - فاتورة " + number + "\nالعميل: " + b.customer + "\nالإجمالي: " + (Number(b.total) || 0) + " ج.م") + '">مشاركة التفاصيل</button></div>';
-    printableDocument("invoice-" + b.id, contents, "", actions + mobileHelp);
+    document.getElementById("invoicePaper").innerHTML = contents;
+    document.getElementById("invoiceView").hidden = false;
+    document.getElementById("appShell").hidden = true;
+    const shareButton = document.getElementById("invoiceShare");
+    shareButton.dataset.title = "فاتورة " + number;
+    shareButton.dataset.share = settings.name + " - فاتورة " + number + "\nالعميل: " + b.customer + "\nالإجمالي: " + (Number(b.total) || 0) + " ج.م";
+    document.title = "invoice-" + b.id;
+    window.scrollTo(0, 0);
   }
   function exportReportPdf() {
     const result=reportRows(), d=result.d, from=document.getElementById("reportFrom").value, to=document.getElementById("reportTo").value;
@@ -783,6 +786,20 @@
   }
 
   function bindEvents() {
+    document.getElementById("invoiceBack").addEventListener("click", () => {
+      document.getElementById("invoiceView").hidden = true;
+      document.getElementById("appShell").hidden = false;
+      applySettings();
+    });
+    document.getElementById("invoicePrint").addEventListener("click", () => window.print());
+    document.getElementById("invoiceShare").addEventListener("click", async event => {
+      const button = event.currentTarget;
+      const data = { title: button.dataset.title, text: button.dataset.share };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(data.text); showToast("تم نسخ تفاصيل الفاتورة"); }
+      } catch {}
+    });
     document.getElementById("darkModeToggle").addEventListener("change", event => {
       settings.darkMode = event.currentTarget.checked;
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));

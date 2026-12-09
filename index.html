@@ -206,6 +206,15 @@
     </main>
   </div>
 
+  <section class="invoice-view" id="invoiceView" hidden aria-label="فاتورة الحجز">
+    <div class="invoice-actions">
+      <button class="ghost-button" id="invoiceBack" type="button">العودة للنظام</button>
+      <div><button class="primary-button" id="invoicePrint" type="button">حفظ أو طباعة PDF</button><button class="ghost-button" id="invoiceShare" type="button">مشاركة التفاصيل</button></div>
+    </div>
+    <p class="invoice-print-help">لحفظ الفاتورة PDF: اضغط «حفظ أو طباعة PDF»، ثم اختر حفظ كـ PDF أو حفظ في الملفات.</p>
+    <main class="invoice-paper paper" id="invoicePaper"></main>
+  </section>
+
   <div class="modal-backdrop" id="bookingModal" hidden>
     <section class="modal-card wide-modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
       <div class="modal-head"><div><span class="eyebrow">نقطة الحجز</span><h2 id="bookingModalTitle">إضافة حجز جديد</h2></div><button class="modal-close" type="button" data-close-modal="bookingModal" aria-label="إغلاق">×</button></div>
