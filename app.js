@@ -41,12 +41,34 @@
       { id: "vip", name: "غسيل VIP داخل وخارج" }
     ],
     prices: {
-      external: { small: 55, medium: null, large: null },
-      complete: { small: 89, medium: null, large: null },
+      external: { small: 300, medium: 360, large: 420 },
+      complete: { small: 450, medium: 480, large: 520 },
       premium: { small: 149, medium: null, large: null },
       vip: { small: null, medium: null, large: null }
     }
   };
+
+  function applyOpeningPrices(value) {
+    if (value.openingOffer || !value.prices) return value;
+    const result = { ...value, prices: { ...value.prices }, openingOffer: {
+      name: "عرض الافتتاح", date: "", enabled: true, prices: {}
+    } };
+    const initial = {
+      external: { base: [300, 360, 420], offer: [197, 247, 297] },
+      complete: { base: [450, 480, 520], offer: [317, 347, 417] }
+    };
+    for (const [serviceId, amounts] of Object.entries(initial)) {
+      if (!value.services?.some(service => service.id === serviceId)) continue;
+      result.prices[serviceId] = { ...result.prices[serviceId] };
+      result.openingOffer.prices[serviceId] = {};
+      ["small", "medium", "large"].forEach((categoryId, index) => {
+        if (!value.categories?.some(category => category.id === categoryId)) return;
+        result.prices[serviceId][categoryId] = amounts.base[index];
+        result.openingOffer.prices[serviceId][categoryId] = amounts.offer[index];
+      });
+    }
+    return result;
+  }
 
   function restoreVehicleCategories(value) {
     const restored = value && typeof value === "object" ? { ...value } : clone(defaultPricing);
@@ -58,15 +80,15 @@
       restored.services = clone(defaultPricing.services);
       restored.prices = clone(defaultPricing.prices);
     }
-    return restored;
+    return applyOpeningPrices(restored);
   }
 
   function readPricing() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE.pricing));
-      if (!saved || !Array.isArray(saved.services) || !Array.isArray(saved.categories) || !saved.prices) return clone(defaultPricing);
+      if (!saved || !Array.isArray(saved.services) || !Array.isArray(saved.categories) || !saved.prices) return applyOpeningPrices(clone(defaultPricing));
       return restoreVehicleCategories(saved);
-    } catch { return clone(defaultPricing); }
+    } catch { return applyOpeningPrices(clone(defaultPricing)); }
   }
 
   let pricing = readPricing();
@@ -148,6 +170,13 @@
 
   Object.assign(translations, {
     "جدول المواعيد اليومي":"Daily schedule", "مراجعة الحجوزات والطاقة المتاحة لكل موعد":"Review bookings and available capacity for each time slot", "جدول المواعيد":"Schedule", "اختر اليوم لمراجعة الحجوزات والطاقة المتاحة لكل موعد.":"Choose a day to review bookings and availability.", "اليوم":"Day", "متاح":"Available", "ممتلئ":"Full", "حجز في الموعد":"Book this slot", "حجوزات في هذا اليوم":"bookings on this day", "فترة نصف ساعة متاحة":"available half-hour slots", "مختصين نشطين":"active wash specialists", "متاحين":"available", "لا يوجد":"None", "تسجيل المصروفات":"Expenses", "متابعة مصروفات التشغيل وصافي الربح":"Track operating expenses and net profit", "المصروفات":"Expenses", "سجّل المصروفات لمتابعة صافي التشغيل في التقارير.":"Record costs to track net operating profit in reports.", "وصف المصروف":"Expense description", "مثال: مواد تنظيف":"Example: cleaning supplies", "المبلغ (ج.م)":"Amount (EGP)", "تسجيل المصروف":"Add expense", "التاريخ":"Date", "الوصف":"Description", "المبلغ":"Amount", "الإجراء":"Action", "مصروف":"expense", "مصروفات":"expenses", "لا توجد مصروفات مسجلة":"No expenses recorded", "صافي التشغيل":"Net operating", "الإيرادات ناقص المصروفات":"Revenue minus expenses", "حذف هذا المصروف؟":"Delete this expense?", "حذف الموظف":"Remove employee", "تم تسجيل المصروف":"Expense recorded", "تم حذف المصروف":"Expense deleted", "هذا الموظف لديه حجز آخر في نفس الفترة.":"This employee already has a booking during that time.", "لا توجد فترات متاحة":"No available slots"
+  });
+
+  Object.assign(translations, {
+    "عرض الافتتاح": "Opening offer", "اسم العرض": "Offer name", "تاريخ الافتتاح": "Opening date", "تفعيل العرض": "Enable offer",
+    "يطبق سعر العرض على الحجوزات التي يوافق موعدها تاريخ الافتتاح.": "Offer prices apply to bookings scheduled for the opening date.",
+    "حدد تاريخ الافتتاح لتفعيل العرض.": "Select the opening date to activate the offer.", "العرض متوقف": "Offer disabled",
+    "الأساسي": "Base", "سعر الافتتاح": "Opening offer", "خصومات العروض": "Offer discounts", "السعر الأساسي": "Base price", "العرض": "Offer", "الخصم": "Discount"
   });
 
   function applySettings() {
@@ -395,14 +424,17 @@
         if (booking.employeeName) employeeSnapshotsUpdated = true;
       }
     });
-    if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
-    else pricing = restoreVehicleCategories(remote.pricing || local.pricing);
+    const migrateOffer = session?.role === "admin" && remote.pricing && !remote.pricing.openingOffer && !localStorage.getItem(CLEAR_PENDING_KEY);
+    if (migrateOffer) pricing = restoreVehicleCategories(remote.pricing);
+    else if (remote.pricing?.openingOffer) pricing = restoreVehicleCategories(remote.pricing);
+    else if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
+    else pricing = remote.pricing || local.pricing;
     services = pricing.services; categories = pricing.categories;
     localStorage.setItem(STORAGE.bookings, JSON.stringify(bookings));
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     remoteReady = true;
-    if (employeeSnapshotsUpdated || importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || deletedEmployeeIds.size !== (remote.deletedEmployeeIds || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
+    if (migrateOffer || employeeSnapshotsUpdated || importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || deletedEmployeeIds.size !== (remote.deletedEmployeeIds || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
   }
 
   function setSession(value) {
@@ -447,6 +479,16 @@
   function configuredPrice(serviceId, categoryId) {
     const value = pricing.prices?.[serviceId]?.[categoryId];
     return Number.isFinite(Number(value)) && value !== null && value !== "" ? Number(value) : null;
+  }
+  function offerPrice(serviceId, categoryId) {
+    const value = pricing.openingOffer?.prices?.[serviceId]?.[categoryId];
+    return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+  }
+  function bookingPrice(serviceId, categoryId, date) {
+    const base = configuredPrice(serviceId, categoryId), offer = pricing.openingOffer;
+    const discounted = offerPrice(serviceId, categoryId);
+    const applied = Boolean(base !== null && discounted !== null && discounted < base && offer?.enabled && offer.date && date === offer.date);
+    return { base, total: applied ? discounted : base, discount: applied ? Math.round((base - discounted) * 100) / 100 : 0, offerName: applied ? (offer.name || "عرض الافتتاح") : "" };
   }
   function bookingById(id) { return bookings.find(booking => booking.id === id) || null; }
   function employeeName(id, snapshot = "") { return employeeById(id)?.name || snapshot || "غير معيّن"; }
@@ -645,6 +687,9 @@
     const expenseTotal = periodExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     document.getElementById("reportExpenses").textContent = formatMoney(expenseTotal);
     document.getElementById("reportNet").textContent = formatMoney(revenue - expenseTotal);
+    const offered = source.filter(booking => booking.status !== "cancelled" && Number(booking.pricingSnapshot?.discount) > 0);
+    document.getElementById("reportDiscounts").textContent = formatMoney(offered.reduce((sum, booking) => sum + Number(booking.pricingSnapshot.discount), 0));
+    document.getElementById("reportOfferCount").textContent = formatCount(offered.length, "حجز بعرض", "حجوزات بعرض", "booking with offer", "bookings with offers");
     const completion = source.length ? Math.round((paid.length / source.length) * 100) : 0;
     document.getElementById("reportBookings").textContent = formatDigits(source.length);
     document.getElementById("reportRevenue").textContent = formatMoney(revenue);
@@ -705,8 +750,16 @@
   }
 
   function calculateBookingTotal() {
-    const price = configuredPrice(document.getElementById("serviceType").value, document.getElementById("vehicleType").value);
-    document.getElementById("bookingTotal").value = price === null ? "" : price;
+    const existing = bookingById(document.getElementById("bookingId").value);
+    if (existing) {
+      document.getElementById("bookingTotal").value = Number(existing.total) || 0;
+      return;
+    }
+    const price = bookingPrice(document.getElementById("serviceType").value, document.getElementById("vehicleType").value, document.getElementById("bookingDate").value);
+    document.getElementById("bookingTotal").value = price.total === null ? "" : price.total;
+    const hint = document.getElementById("bookingOfferHint");
+    hint.hidden = !price.discount;
+    hint.textContent = price.discount ? `${price.offerName} · ${settings.language === "en" ? "Savings" : "قيمة الخصم"} ${formatMoney(price.discount)}` : "";
   }
 
   function timeMinutes(value) {
@@ -762,11 +815,24 @@
     const head = document.getElementById("pricingTableHead");
     const body = document.getElementById("pricingTableBody");
     if (!head || !body) return;
+    const offer = pricing.openingOffer;
+    const offerCard = document.querySelector(".offer-settings");
+    offerCard.hidden = !offer;
+    if (offer) {
+      document.getElementById("offerName").value = offer.name || "عرض الافتتاح";
+      document.getElementById("offerDate").value = offer.date || "";
+      document.getElementById("offerEnabled").checked = Boolean(offer.enabled);
+      document.getElementById("offerStatus").textContent = !offer.enabled
+        ? (settings.language === "en" ? "Offer disabled" : "العرض متوقف")
+        : !offer.date ? (settings.language === "en" ? "Select the opening date to activate the offer." : "حدد تاريخ الافتتاح لتفعيل العرض.")
+        : (settings.language === "en" ? "Offer applies on " : "يطبق العرض يوم ") + formatDate(offer.date);
+    }
     head.innerHTML = `<tr><th>الخدمة</th>${categories.map(category => `<th><input aria-label="اسم فئة السيارة" data-category-name="${escapeHtml(category.id)}" value="${escapeHtml(category.name)}"><button class="row-action danger" type="button" data-remove-category="${escapeHtml(category.id)}">حذف</button></th>`).join("")}<th>إدارة</th></tr>`;
     body.innerHTML = services.map(service => `<tr><td><input aria-label="اسم الخدمة" data-service-name="${escapeHtml(service.id)}" value="${escapeHtml(service.name)}"></td>${categories.map(category => {
       const price = configuredPrice(service.id, category.id);
       const priceLabel = settings.language === "en" ? `Price ${translations[service.name] || service.name} - ${translations[category.name] || category.name}` : `سعر ${service.name} - ${category.name}`;
-      return `<td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(priceLabel)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="غير محدد"></td>`;
+      const discounted = offerPrice(service.id, category.id);
+      return `<td><div class="price-fields"><label><span>${settings.language === "en" ? "Base" : "الأساسي"}</span><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(priceLabel)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="—"></label>${offer ? `<label><span>${settings.language === "en" ? "Opening offer" : "سعر الافتتاح"}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-offer-service="${escapeHtml(service.id)}" data-offer-category="${escapeHtml(category.id)}" value="${discounted === null ? "" : discounted}" placeholder="—"></label>` : ""}</div></td>`;
     }).join("")}<td><button class="row-action danger" type="button" data-remove-service="${escapeHtml(service.id)}">حذف</button></td></tr>`).join("");
   }
 
@@ -807,7 +873,12 @@
     document.getElementById("defaultPayment").value = settings.payment || "cash";
     document.getElementById("bookingNotes").value = booking?.notes || "";
     updateBookingTotalLock(booking);
-    if (booking) document.getElementById("bookingTotal").value = Number(booking.total) || 0;
+    if (booking) {
+      document.getElementById("bookingTotal").value = Number(booking.total) || 0;
+      const hint = document.getElementById("bookingOfferHint"), snapshot = booking.pricingSnapshot;
+      hint.hidden = !snapshot?.discount;
+      hint.textContent = snapshot?.discount ? `${snapshot.offerName} · ${settings.language === "en" ? "Savings" : "قيمة الخصم"} ${formatMoney(snapshot.discount)}` : "";
+    }
     else calculateBookingTotal();
     openModal("bookingModal");
     setTimeout(() => document.getElementById("customerName").focus(), 80);
@@ -867,6 +938,8 @@
     const periodExpenses = expenses.filter(item => !deletedExpenseIds.has(item.id) && item.date >= from && item.date <= to);
     const expenseTotal = periodExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const cancelled = source.filter(b => b.status === "cancelled");
+    const offered = source.filter(b => b.status !== "cancelled" && Number(b.pricingSnapshot?.discount) > 0);
+    const discounts = offered.reduce((sum, b) => sum + Number(b.pricingSnapshot.discount), 0);
     const group = (items, label, amount) => {
       const map = new Map();
       items.forEach(b => {
@@ -876,7 +949,7 @@
       return [...map.values()];
     };
     return {
-      source, paid, revenue, cancelled, expenses: periodExpenses, expenseTotal, net: revenue - expenseTotal,
+      source, paid, revenue, cancelled, offered, discounts, expenses: periodExpenses, expenseTotal, net: revenue - expenseTotal,
       payments: group(paid, b => paymentLabels[b.payment] || "غير محدد", b => Number(b.total || 0)),
       services: group(source, b => b.serviceName || "خدمة سابقة"),
       vehicles: group(source, b => b.vehicle || "غير محدد"),
@@ -920,6 +993,7 @@
     return { d, rows: english ? [
       [settings.name,"Bookings report","From " + fromLabel,"To " + toLabel],[],["Metric","Value"],
       ["Total bookings",d.source.length],["Paid revenue (EGP)",d.revenue],["Cancelled bookings",d.cancelled.length],
+      ["Bookings with offers",d.offered.length],["Offer discounts (EGP)",d.discounts],
       ["Recorded payments",d.paid.length],["Expenses (EGP)",d.expenseTotal],["Net operating (EGP)",d.net],[],["Expenses","Date","Amount (EGP)"],...d.expenses.map(item=>[item.description,item.date,item.amount]),[],["Payment method","Paid bookings","Revenue (EGP)"],
       ...d.payments.map(x=>[translate(x.name),x.count,x.amount]),[],["Services","Bookings"],...d.services.map(x=>[translate(x.name),x.count]),
       [],["Vehicle categories","Bookings"],...d.vehicles.map(x=>[translate(x.name),x.count]),[],
@@ -927,6 +1001,7 @@
     ] : [
       [settings.name,"تقرير الحجوزات","من "+from,"إلى "+to],[],["المؤشر","القيمة"],
       ["إجمالي الحجوزات",d.source.length],["الإيرادات المدفوعة (ج.م)",d.revenue],["الحجوزات الملغاة",d.cancelled.length],
+      ["حجوزات بعرض",d.offered.length],["خصومات العروض (ج.م)",d.discounts],
       ["عدد المدفوعات المسجلة",d.paid.length],["المصروفات (ج.م)",d.expenseTotal],["صافي التشغيل (ج.م)",d.net],[],["المصروفات","التاريخ","المبلغ (ج.م)"],...d.expenses.map(item=>[item.description,item.date,item.amount]),[],["طرق الدفع","عدد الحجوزات المدفوعة","الإيرادات (ج.م)"],
       ...d.payments.map(x=>[x.name,x.count,x.amount]),[],["الخدمات","عدد الحجوزات"],...d.services.map(x=>[x.name,x.count]),
       [],["فئات السيارات","عدد الحجوزات"],...d.vehicles.map(x=>[x.name,x.count]),[],
@@ -998,6 +1073,13 @@
       [labels[6], `${date} - ${formatDigits(b.time)}`], [labels[7], translateValue(paymentLabels[b.payment] || "غير محدد")],
       [labels[8], translateValue(paymentStatusLabels[b.paymentStatus] || paymentStatusLabels.unknown)]
     ];
+    if (Number(b.pricingSnapshot?.discount) > 0) {
+      const snapshot = b.pricingSnapshot, currency = english ? "EGP" : "ج.م";
+      const amountText = value => new Intl.NumberFormat(english ? "en-EG-u-nu-latn" : "ar-EG-u-nu-latn", { maximumFractionDigits: 2 }).format(Number(value)) + " " + currency;
+      rows.push([english ? "Base price" : "السعر الأساسي", amountText(snapshot.basePrice)],
+        [english ? "Offer" : "العرض", snapshot.offerName],
+        [english ? "Discount" : "الخصم", amountText(snapshot.discount)]);
+    }
     const logoSrc = new URL("assets/alo-yellow-symbol.png", window.location.href).href;
     const amount = new Intl.NumberFormat(english ? "en-EG-u-nu-latn" : "ar-EG-u-nu-latn", { maximumFractionDigits: 2 }).format(Number(b.total) || 0);
     const contents = '<header class="brand"><img src="' + escapeHtml(logoSrc) + '" alt=""><div class="brand-copy"><h1>' + escapeHtml(settings.name) + '</h1><div>' + (english ? "Booking invoice" : "فاتورة حجز") + '</div></div></header><h2>' + (english ? "Invoice number " : "فاتورة رقم ") + escapeHtml(number) + '</h2><table><tbody>' +
@@ -1216,14 +1298,31 @@
       pricing.categories = categories.filter(category => category.id !== id);
       categories = pricing.categories;
       Object.values(pricing.prices).forEach(prices => { delete prices[id]; });
+      Object.values(pricing.openingOffer?.prices || {}).forEach(prices => { delete prices[id]; });
       savePricing(); renderPricing(); populateBookingOptions();
     });
     document.getElementById("pricingTableBody").addEventListener("change", event => {
       const input = event.target;
-      if (input.matches("[data-price-service]")) {
+      if (input.matches("[data-offer-service]") && pricing.openingOffer) {
+        const serviceId = input.dataset.offerService, categoryId = input.dataset.offerCategory;
+        const value = input.value.trim() === "" ? null : Number(input.value);
+        const base = configuredPrice(serviceId, categoryId);
+        if (value !== null && (!Number.isFinite(value) || value < 0 || base === null || value >= base)) {
+          showToast(settings.language === "en" ? "Offer price must be below the base price." : "سعر العرض لازم يكون أقل من السعر الأساسي.");
+          renderPricing(); return;
+        }
+        pricing.openingOffer.prices[serviceId] ||= {};
+        pricing.openingOffer.prices[serviceId][categoryId] = value;
+      } else if (input.matches("[data-price-service]")) {
         const serviceId = input.dataset.priceService, categoryId = input.dataset.priceCategory;
+        const value = input.value.trim() === "" ? null : Number(input.value);
+        const discounted = offerPrice(serviceId, categoryId);
+        if (value !== null && (!Number.isFinite(value) || value < 0 || (discounted !== null && value <= discounted))) {
+          showToast(settings.language === "en" ? "Base price must exceed the offer price." : "السعر الأساسي لازم يكون أكبر من سعر العرض.");
+          renderPricing(); return;
+        }
         pricing.prices[serviceId] ||= {};
-        pricing.prices[serviceId][categoryId] = input.value.trim() === "" ? null : Math.max(0, Number(input.value));
+        pricing.prices[serviceId][categoryId] = value;
       } else if (input.matches("[data-service-name]")) {
         const service = serviceById(input.dataset.serviceName);
         if (service && input.value.trim()) service.name = input.value.trim();
@@ -1234,6 +1333,14 @@
       calculateBookingTotal();
       renderReports();
     });
+    ["offerName", "offerDate", "offerEnabled"].forEach(id => document.getElementById(id).addEventListener("change", () => {
+      if (!pricing.openingOffer) return;
+      pricing.openingOffer.name = document.getElementById("offerName").value.trim() || "عرض الافتتاح";
+      pricing.openingOffer.date = document.getElementById("offerDate").value;
+      pricing.openingOffer.enabled = document.getElementById("offerEnabled").checked;
+      savePricing(); renderPricing();
+      if (!document.getElementById("bookingId").value) calculateBookingTotal();
+    }));
     document.getElementById("pricingTableBody").addEventListener("click", event => {
       const button = event.target.closest("[data-remove-service]");
       if (!button) return;
@@ -1241,6 +1348,7 @@
       if (services.length < 2 || !window.confirm(translate("حذف هذه الخدمة من قائمة الأسعار؟ الحجوزات السابقة محفوظة."))) return;
       pricing.services = services.filter(service => service.id !== id);
       delete pricing.prices[id];
+      if (pricing.openingOffer?.prices) delete pricing.openingOffer.prices[id];
       services = pricing.services;
       savePricing(); renderPricing(); populateBookingOptions(); renderReports();
     });
@@ -1263,6 +1371,9 @@
       categories = pricing.categories; savePricing(); renderPricing(); populateBookingOptions();
     });
     document.getElementById("vehicleType").addEventListener("change", calculateBookingTotal);
+    document.getElementById("bookingDate").addEventListener("change", () => {
+      if (!document.getElementById("bookingId").value) calculateBookingTotal();
+    });
     document.getElementById("bookingForm").addEventListener("submit", event => {
       event.preventDefault();
       const phone = normalizeCustomerPhone(document.getElementById("customerPhone").value);
@@ -1275,7 +1386,8 @@
       const existing = existingId ? bookingById(existingId) : null;
       const service = serviceById(document.getElementById("serviceType").value);
       const categoryId = document.getElementById("vehicleType").value;
-      const unitPrice = configuredPrice(service.id, categoryId);
+      const quote = bookingPrice(service.id, categoryId, document.getElementById("bookingDate").value);
+      const unitPrice = quote.total;
       if (!existing && unitPrice === null) {
         showToast("لم يُحدد سعر هذه الخدمة لفئة السيارة المختارة");
         switchView("pricing");
@@ -1304,6 +1416,7 @@
           vehicleCategoryId: existing?.vehicleCategoryId || categoryIdFor(existing?.vehicle) || categoryId,
           vehicleName: existing?.vehicle || categoryById(categoryId)?.name || categoryId,
           unitPrice: existing ? (Number.isFinite(originalTotal) ? originalTotal : 0) : unitPrice,
+          ...(!existing ? { basePrice: quote.base, discount: quote.discount, offerName: quote.offerName } : {}),
           capturedAt: existing?.createdAt || new Date().toISOString()
         },
         notes: document.getElementById("bookingNotes").value.trim(),

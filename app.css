@@ -451,6 +451,11 @@ tbody tr:hover { background: #fffdf5; }
 .pricing-hint { color: var(--muted); font-size: 13px; }
 .pricing-table { min-width: 620px; }
 .pricing-table input { min-width: 100px; }
+.offer-settings { margin-bottom: 16px; padding: 18px; }
+.offer-settings .form-grid { margin-bottom: 10px; }
+.price-fields { display: grid; gap: 8px; }
+.price-fields label { display: grid; gap: 3px; }
+.price-fields label span { color: var(--muted); font-size: 12px; }
 
 .settings-card, .settings-danger { margin-bottom: 18px; }
 .settings-card .form-grid { margin-top: 18px; }

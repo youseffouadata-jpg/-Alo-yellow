@@ -177,6 +177,7 @@
             <article class="stat-card"><span class="stat-symbol green" data-currency-symbol>ج</span><div><small>الإيرادات</small><strong id="reportRevenue">0 ج.م</strong><span>حجوزات مدفوعة</span></div></article>
             <article class="stat-card"><span class="stat-symbol red">−</span><div><small>المصروفات</small><strong id="reportExpenses">0 ج.م</strong><span>خلال الفترة</span></div></article>
             <article class="stat-card"><span class="stat-symbol blue">＝</span><div><small>صافي التشغيل</small><strong id="reportNet">0 ج.م</strong><span>الإيرادات ناقص المصروفات</span></div></article>
+            <article class="stat-card"><span class="stat-symbol yellow">%</span><div><small>خصومات العروض</small><strong id="reportDiscounts">0 ج.م</strong><span id="reportOfferCount"></span></div></article>
             <article class="stat-card"><span class="stat-symbol blue">%</span><div><small>نسبة الحجوزات المدفوعة</small><strong id="reportCompletion">0%</strong><span>من إجمالي الحجوزات</span></div></article>
             <article class="stat-card"><span class="stat-symbol red">×</span><div><small>الإلغاءات</small><strong id="reportCancelled">0</strong><span>حجز ملغي</span></div></article>
           </div>
@@ -205,6 +206,15 @@
         <section class="view" data-view-panel="pricing" hidden data-admin-only>
           <div class="section-head"><div><h2>إعداد الأسعار والخدمات</h2><p>تُستخدم الأسعار الجديدة للحجوزات الجديدة فقط. تبقى أسعار الحجوزات السابقة محفوظة.</p></div><button class="primary-button" id="addServiceButton" type="button">إضافة خدمة</button></div>
           <div class="filter-bar pricing-toolbar"><button class="ghost-button" id="addVehicleButton" type="button">إضافة فئة سيارة</button><span class="pricing-hint">الخانة الفارغة تعني أن السعر لم يُعتمد بعد.</span></div>
+          <article class="panel-card offer-settings">
+            <div class="panel-head"><div><h3>عرض الافتتاح</h3><p>يطبق سعر العرض على الحجوزات التي يوافق موعدها تاريخ الافتتاح.</p></div></div>
+            <div class="form-grid three">
+              <label><span>اسم العرض</span><input id="offerName" maxlength="80"></label>
+              <label><span>تاريخ الافتتاح</span><input id="offerDate" type="date"></label>
+              <label class="switch-label"><span>تفعيل العرض</span><input id="offerEnabled" type="checkbox"></label>
+            </div>
+            <p class="pricing-hint" id="offerStatus"></p>
+          </article>
           <div class="table-card"><div class="table-wrap"><table class="pricing-table"><thead id="pricingTableHead"></thead><tbody id="pricingTableBody"></tbody></table></div></div>
         </section>
         <section class="view" data-view-panel="settings" hidden data-admin-only>
@@ -262,6 +272,7 @@
           <label><span>الموظف المسؤول</span><select id="assignedEmployee"></select></label>
           <label><span>طريقة الدفع</span><select id="paymentMethod"><option value="cash">نقداً</option><option value="card">بطاقة بنكية</option><option value="wallet">محفظة إلكترونية</option><option value="instapay">InstaPay</option></select></label>
           <label><span>الإجمالي المحسوب</span><div class="money-input"><input id="bookingTotal" type="number" min="0" required readonly><b>ج.م</b></div></label>
+          <p class="full pricing-hint" id="bookingOfferHint" hidden></p>
           <label class="full"><span>ملاحظات</span><textarea id="bookingNotes" placeholder="أي تعليمات إضافية للحجز"></textarea></label>
         </div></div>
         <div class="modal-actions"><button class="ghost-button" type="button" data-close-modal="bookingModal">إلغاء</button><button class="primary-button" type="submit">حفظ الحجز</button></div>
