@@ -49,6 +49,7 @@
   };
 
   function applyOpeningPrices(value) {
+    if (value.offers) return value;
     if (value.openingOffer || !value.prices) return value;
     const result = { ...value, prices: { ...value.prices }, openingOffer: {
       name: "عرض الافتتاح", date: "", enabled: true, prices: {}
@@ -70,6 +71,20 @@
     return result;
   }
 
+  function migrateOffers(value) {
+    if (!value || value.offers || !value.openingOffer) return value;
+    const old = value.openingOffer;
+    const end = old.date || "";
+    const opening = { id: "opening", name: old.name || "عرض الافتتاح", start: end, end, enabled: Boolean(old.enabled && end), prices: old.prices || {} };
+    const yearEnd = { id: "year-end", name: "تخفيضات نهاية العام", start: "", end: "", enabled: false, prices: {
+      complete: { small: 267, medium: 307, large: 387 },
+      external: { small: 167, medium: 207, large: 277 }
+    }};
+    const result = { ...value, offers: [opening, yearEnd] };
+    delete result.openingOffer;
+    return result;
+  }
+
   function restoreVehicleCategories(value) {
     const restored = value && typeof value === "object" ? { ...value } : clone(defaultPricing);
     if (localStorage.getItem(DATA_CLEARED_KEY) === "1") return restored;
@@ -80,15 +95,15 @@
       restored.services = clone(defaultPricing.services);
       restored.prices = clone(defaultPricing.prices);
     }
-    return applyOpeningPrices(restored);
+    return migrateOffers(applyOpeningPrices(restored));
   }
 
   function readPricing() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE.pricing));
-      if (!saved || !Array.isArray(saved.services) || !Array.isArray(saved.categories) || !saved.prices) return applyOpeningPrices(clone(defaultPricing));
+      if (!saved || !Array.isArray(saved.services) || !Array.isArray(saved.categories) || !saved.prices) return migrateOffers(applyOpeningPrices(clone(defaultPricing)));
       return restoreVehicleCategories(saved);
-    } catch { return applyOpeningPrices(clone(defaultPricing)); }
+    } catch { return migrateOffers(applyOpeningPrices(clone(defaultPricing))); }
   }
 
   let pricing = readPricing();
@@ -114,6 +129,7 @@
     employees: ["الموظفون", "إدارة بيانات الفريق وحالة العمل"],
     reports: ["التقارير", "المؤشرات المالية والتشغيلية"],
     pricing: ["الأسعار والخدمات", "إدارة الخدمات وفئات السيارات وأسعارها"],
+    offers: ["إنشاء وتعديل العروض", "إدارة أسعار العروض ومدتها وتفعيلها"],
     schedule: ["جدول المواعيد اليومي", "مراجعة الحجوزات والطاقة المتاحة لكل موعد"],
     expenses: ["تسجيل المصروفات", "متابعة مصروفات التشغيل وصافي الربح"],
     settings: ["إعدادات النظام", "تخصيص هوية النظام وتفضيلات التشغيل"]
@@ -132,6 +148,10 @@
   translations["حذف الحجز"] = "Delete booking";
   translations["حذف الحجز الملغي"] = "Delete cancelled booking";
   Object.assign(translations, {
+    "إنشاء وتعديل العروض": "Create and edit offers", "إدارة أسعار العروض ومدتها وتفعيلها": "Manage offer prices, dates and activation",
+    "حدد أسعار العرض ومدته وفعّله عند الحاجة.": "Set offer prices and dates, then enable when needed.",
+    "إضافة عرض": "Add offer", "تاريخ البداية": "Start date", "تاريخ النهاية": "End date", "مدة العرض بالأيام": "Duration in days",
+    "حفظ العرض": "Save offer", "تخفيضات نهاية العام": "Year end discounts",
     "سيارة صغيرة (سيدان)":"Small car (sedan)", "سيارة وسط (جيب صغير)":"Medium car (compact SUV)", "سيارة كبيرة (عائلية)":"Large family car",
     "غسيل خارجي":"Exterior wash", "غسيل متكامل":"Full wash", "عناية بريميوم":"Premium care", "غسيل VIP داخل وخارج":"VIP interior and exterior wash",
     "سيدان":"Sedan", "دفع رباعي":"SUV", "كبيرة":"Large", "مختص غسيل":"Car wash specialist", "كاشير / حجوزات":"Cashier / bookings", "مشرف تشغيل":"Operations supervisor",
@@ -424,9 +444,9 @@
         if (booking.employeeName) employeeSnapshotsUpdated = true;
       }
     });
-    const migrateOffer = session?.role === "admin" && remote.pricing && !remote.pricing.openingOffer && !localStorage.getItem(CLEAR_PENDING_KEY);
+    const migrateOffer = session?.role === "admin" && remote.pricing && !remote.pricing.offers && !localStorage.getItem(CLEAR_PENDING_KEY);
     if (migrateOffer) pricing = restoreVehicleCategories(remote.pricing);
-    else if (remote.pricing?.openingOffer) pricing = restoreVehicleCategories(remote.pricing);
+    else if (remote.pricing?.offers || remote.pricing?.openingOffer) pricing = restoreVehicleCategories(remote.pricing);
     else if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
     else pricing = remote.pricing || local.pricing;
     services = pricing.services; categories = pricing.categories;
@@ -480,14 +500,12 @@
     const value = pricing.prices?.[serviceId]?.[categoryId];
     return Number.isFinite(Number(value)) && value !== null && value !== "" ? Number(value) : null;
   }
-  function offerPrice(serviceId, categoryId) {
-    const value = pricing.openingOffer?.prices?.[serviceId]?.[categoryId];
-    return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
-  }
   function bookingPrice(serviceId, categoryId, date) {
-    const base = configuredPrice(serviceId, categoryId), offer = pricing.openingOffer;
-    const discounted = offerPrice(serviceId, categoryId);
-    const applied = Boolean(base !== null && discounted !== null && discounted < base && offer?.enabled && offer.date && date === offer.date);
+    const base = configuredPrice(serviceId, categoryId);
+    const offer = (pricing.offers || []).find(item => item.enabled && item.start && item.end && date >= item.start && date <= item.end);
+    const raw = offer?.prices?.[serviceId]?.[categoryId];
+    const discounted = raw !== null && raw !== undefined && raw !== "" ? Number(raw) : null;
+    const applied = Boolean(base !== null && discounted !== null && Number.isFinite(discounted) && discounted >= 0 && discounted < base);
     return { base, total: applied ? discounted : base, discount: applied ? Math.round((base - discounted) * 100) / 100 : 0, offerName: applied ? (offer.name || "عرض الافتتاح") : "" };
   }
   function bookingById(id) { return bookings.find(booking => booking.id === id) || null; }
@@ -524,14 +542,14 @@
     document.getElementById("sessionName").textContent = session.name;
     document.getElementById("sessionRole").textContent = isAdmin ? "مدير النظام" : "موظف كاشير";
     document.getElementById("userAvatar").textContent = session.name.charAt(0);
-    if (!isAdmin && ["employees", "reports", "pricing", "settings", "schedule", "expenses"].includes(activeView)) activeView = "dashboard";
+    if (!isAdmin && ["employees", "reports", "pricing", "offers", "settings", "schedule", "expenses"].includes(activeView)) activeView = "dashboard";
     switchView(activeView);
     renderAll();
   }
 
   function switchView(view) {
     if (!viewMeta[view]) view = "dashboard";
-    if (session?.role !== "admin" && ["employees", "reports", "pricing", "settings", "schedule", "expenses"].includes(view)) view = "dashboard";
+    if (session?.role !== "admin" && ["employees", "reports", "pricing", "offers", "settings", "schedule", "expenses"].includes(view)) view = "dashboard";
     activeView = view;
     document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
     document.querySelectorAll("[data-view-panel]").forEach(panel => {
@@ -545,11 +563,13 @@
     if (view === "schedule") renderSchedule();
     if (view === "expenses") renderExpenses();
     if (view === "pricing") renderPricing();
+    if (view === "offers") renderOffers();
     applySettings();
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function renderAll() {
+    renderOffers();
     renderDashboard();
     renderBookings();
     renderEmployees();
@@ -815,25 +835,35 @@
     const head = document.getElementById("pricingTableHead");
     const body = document.getElementById("pricingTableBody");
     if (!head || !body) return;
-    const offer = pricing.openingOffer;
-    const offerCard = document.querySelector(".offer-settings");
-    offerCard.hidden = !offer;
-    if (offer) {
-      document.getElementById("offerName").value = offer.name || "عرض الافتتاح";
-      document.getElementById("offerDate").value = offer.date || "";
-      document.getElementById("offerEnabled").checked = Boolean(offer.enabled);
-      document.getElementById("offerStatus").textContent = !offer.enabled
-        ? (settings.language === "en" ? "Offer disabled" : "العرض متوقف")
-        : !offer.date ? (settings.language === "en" ? "Select the opening date to activate the offer." : "حدد تاريخ الافتتاح لتفعيل العرض.")
-        : (settings.language === "en" ? "Offer applies on " : "يطبق العرض يوم ") + formatDate(offer.date);
-    }
     head.innerHTML = `<tr><th>الخدمة</th>${categories.map(category => `<th><input aria-label="اسم فئة السيارة" data-category-name="${escapeHtml(category.id)}" value="${escapeHtml(category.name)}"><button class="row-action danger" type="button" data-remove-category="${escapeHtml(category.id)}">حذف</button></th>`).join("")}<th>إدارة</th></tr>`;
     body.innerHTML = services.map(service => `<tr><td><input aria-label="اسم الخدمة" data-service-name="${escapeHtml(service.id)}" value="${escapeHtml(service.name)}"></td>${categories.map(category => {
       const price = configuredPrice(service.id, category.id);
       const priceLabel = settings.language === "en" ? `Price ${translations[service.name] || service.name} - ${translations[category.name] || category.name}` : `سعر ${service.name} - ${category.name}`;
-      const discounted = offerPrice(service.id, category.id);
-      return `<td><div class="price-fields"><label><span>${settings.language === "en" ? "Base" : "الأساسي"}</span><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(priceLabel)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="—"></label>${offer ? `<label><span>${settings.language === "en" ? "Opening offer" : "سعر الافتتاح"}</span><input type="number" min="0" step="0.01" inputmode="decimal" data-offer-service="${escapeHtml(service.id)}" data-offer-category="${escapeHtml(category.id)}" value="${discounted === null ? "" : discounted}" placeholder="—"></label>` : ""}</div></td>`;
+      return `<td><input type="number" min="0" step="0.01" inputmode="decimal" aria-label="${escapeHtml(priceLabel)}" data-price-service="${escapeHtml(service.id)}" data-price-category="${escapeHtml(category.id)}" value="${price === null ? "" : price}" placeholder="—"></td>`;
     }).join("")}<td><button class="row-action danger" type="button" data-remove-service="${escapeHtml(service.id)}">حذف</button></td></tr>`).join("");
+  }
+
+  let editingOfferId = "";
+  function renderOffers() {
+    const list = document.getElementById("offerList");
+    list.innerHTML = (pricing.offers || []).map(offer => {
+      const status = !offer.enabled ? (settings.language === "en" ? "Disabled" : "متوقف") :
+        localDate() < offer.start ? (settings.language === "en" ? "Upcoming" : "قادم") :
+        localDate() > offer.end ? (settings.language === "en" ? "Ended" : "منتهي") : (settings.language === "en" ? "Active" : "ساري");
+      return `<article class="panel-card offer-settings"><strong>${escapeHtml(offer.name)}</strong><p>${escapeHtml(status)} · ${escapeHtml(offer.start || "—")} — ${escapeHtml(offer.end || "—")}</p><div class="row-actions"><button type="button" class="row-action" data-edit-offer="${escapeHtml(offer.id)}">${settings.language === "en" ? "Edit" : "تعديل"}</button><button type="button" class="row-action" data-toggle-offer="${escapeHtml(offer.id)}">${offer.enabled ? (settings.language === "en" ? "Disable" : "إيقاف") : (settings.language === "en" ? "Enable" : "تفعيل")}</button></div></article>`;
+    }).join("") || (settings.language === "en" ? "No offers" : "لا توجد عروض");
+  }
+  function editOffer(id = "") {
+    const offer = (pricing.offers || []).find(item => item.id === id);
+    editingOfferId = offer?.id || "";
+    document.getElementById("offerEditor").hidden = false;
+    document.getElementById("offerName").value = offer?.name || "";
+    document.getElementById("offerStart").value = offer?.start || localDate();
+    document.getElementById("offerEnd").value = offer?.end || localDate(6);
+    document.getElementById("offerDays").value = Math.round((Date.parse(document.getElementById("offerEnd").value) - Date.parse(document.getElementById("offerStart").value)) / 86400000) + 1;
+    document.getElementById("offerEnabled").checked = offer?.enabled || false;
+    document.getElementById("offerPriceHead").innerHTML = `<tr><th>${settings.language === "en" ? "Service" : "الخدمة"}</th>${categories.map(c => `<th>${escapeHtml(c.name)}</th>`).join("")}</tr>`;
+    document.getElementById("offerPriceBody").innerHTML = services.map(s => `<tr><td>${escapeHtml(s.name)}</td>${categories.map(c => `<td><input type="number" min="0" step="0.01" data-offer-price="${escapeHtml(s.id)}" data-category="${escapeHtml(c.id)}" value="${offer?.prices?.[s.id]?.[c.id] ?? ""}" placeholder="—"></td>`).join("")}</tr>`).join("");
   }
 
   function normalizedId(value) {
@@ -1298,29 +1328,15 @@
       pricing.categories = categories.filter(category => category.id !== id);
       categories = pricing.categories;
       Object.values(pricing.prices).forEach(prices => { delete prices[id]; });
-      Object.values(pricing.openingOffer?.prices || {}).forEach(prices => { delete prices[id]; });
+      (pricing.offers || []).forEach(offer => Object.values(offer.prices || {}).forEach(prices => { delete prices[id]; }));
       savePricing(); renderPricing(); populateBookingOptions();
     });
     document.getElementById("pricingTableBody").addEventListener("change", event => {
       const input = event.target;
-      if (input.matches("[data-offer-service]") && pricing.openingOffer) {
-        const serviceId = input.dataset.offerService, categoryId = input.dataset.offerCategory;
-        const value = input.value.trim() === "" ? null : Number(input.value);
-        const base = configuredPrice(serviceId, categoryId);
-        if (value !== null && (!Number.isFinite(value) || value < 0 || base === null || value >= base)) {
-          showToast(settings.language === "en" ? "Offer price must be below the base price." : "سعر العرض لازم يكون أقل من السعر الأساسي.");
-          renderPricing(); return;
-        }
-        pricing.openingOffer.prices[serviceId] ||= {};
-        pricing.openingOffer.prices[serviceId][categoryId] = value;
-      } else if (input.matches("[data-price-service]")) {
+      if (input.matches("[data-price-service]")) {
         const serviceId = input.dataset.priceService, categoryId = input.dataset.priceCategory;
         const value = input.value.trim() === "" ? null : Number(input.value);
-        const discounted = offerPrice(serviceId, categoryId);
-        if (value !== null && (!Number.isFinite(value) || value < 0 || (discounted !== null && value <= discounted))) {
-          showToast(settings.language === "en" ? "Base price must exceed the offer price." : "السعر الأساسي لازم يكون أكبر من سعر العرض.");
-          renderPricing(); return;
-        }
+        if (value !== null && (!Number.isFinite(value) || value < 0)) return;
         pricing.prices[serviceId] ||= {};
         pricing.prices[serviceId][categoryId] = value;
       } else if (input.matches("[data-service-name]")) {
@@ -1333,14 +1349,57 @@
       calculateBookingTotal();
       renderReports();
     });
-    ["offerName", "offerDate", "offerEnabled"].forEach(id => document.getElementById(id).addEventListener("change", () => {
-      if (!pricing.openingOffer) return;
-      pricing.openingOffer.name = document.getElementById("offerName").value.trim() || "عرض الافتتاح";
-      pricing.openingOffer.date = document.getElementById("offerDate").value;
-      pricing.openingOffer.enabled = document.getElementById("offerEnabled").checked;
-      savePricing(); renderPricing();
-      if (!document.getElementById("bookingId").value) calculateBookingTotal();
-    }));
+    document.getElementById("newOffer").addEventListener("click", () => editOffer());
+    document.getElementById("cancelOffer").addEventListener("click", () => { document.getElementById("offerEditor").hidden = true; });
+    const offerField = id => document.getElementById(id);
+    function updateOfferEnd() {
+      const start = offerField("offerStart").value, days = Number(offerField("offerDays").value);
+      if (!start || !Number.isInteger(days) || days < 1 || days > 366) return;
+      const end = new Date(start + "T12:00:00Z");
+      end.setUTCDate(end.getUTCDate() + days - 1);
+      offerField("offerEnd").value = end.toISOString().slice(0, 10);
+    }
+    offerField("offerDays").addEventListener("change", updateOfferEnd);
+    offerField("offerStart").addEventListener("change", updateOfferEnd);
+    offerField("offerEnd").addEventListener("change", () => {
+      const diff = (Date.parse(offerField("offerEnd").value) - Date.parse(offerField("offerStart").value)) / 86400000;
+      if (Number.isFinite(diff)) offerField("offerDays").value = diff + 1;
+    });
+    offerField("offerList").addEventListener("click", event => {
+      const edit = event.target.closest("[data-edit-offer]"), toggle = event.target.closest("[data-toggle-offer]");
+      if (edit) editOffer(edit.dataset.editOffer);
+      if (toggle) {
+        const offer = (pricing.offers || []).find(item => item.id === toggle.dataset.toggleOffer);
+        if (!offer) return;
+        if (!offer.enabled && (!offer.start || !offer.end)) { editOffer(offer.id); return; }
+        if (!offer.enabled) pricing.offers.forEach(item => { item.enabled = false; });
+        offer.enabled = !offer.enabled;
+        savePricing(); renderOffers();
+      }
+    });
+    offerField("offerForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const start = offerField("offerStart").value, end = offerField("offerEnd").value;
+      if (end < start) { showToast(settings.language === "en" ? "End date must follow start date." : "تاريخ النهاية لازم يكون بعد البداية."); return; }
+      const prices = {};
+      for (const input of document.querySelectorAll("[data-offer-price]")) {
+        if (input.value === "") continue;
+        const base = configuredPrice(input.dataset.offerPrice, input.dataset.category), price = Number(input.value);
+        if (base === null || !Number.isFinite(price) || price < 0 || price >= base) {
+          showToast(settings.language === "en" ? "Offer price must be below base price." : "سعر العرض لازم يكون أقل من السعر الأساسي."); return;
+        }
+        (prices[input.dataset.offerPrice] ||= {})[input.dataset.category] = price;
+      }
+      pricing.offers ||= [];
+      const enabled = offerField("offerEnabled").checked;
+      if (enabled) pricing.offers.forEach(item => { item.enabled = false; });
+      const record = { id: editingOfferId || "offer-" + Date.now(), name: offerField("offerName").value.trim(), start, end, enabled, prices };
+      if (!record.name) return;
+      const index = pricing.offers.findIndex(item => item.id === record.id);
+      if (index < 0) pricing.offers.push(record); else pricing.offers[index] = record;
+      savePricing(); offerField("offerEditor").hidden = true; renderOffers();
+      showToast(settings.language === "en" ? "Offer saved" : "تم حفظ العرض");
+    });
     document.getElementById("pricingTableBody").addEventListener("click", event => {
       const button = event.target.closest("[data-remove-service]");
       if (!button) return;
@@ -1348,7 +1407,7 @@
       if (services.length < 2 || !window.confirm(translate("حذف هذه الخدمة من قائمة الأسعار؟ الحجوزات السابقة محفوظة."))) return;
       pricing.services = services.filter(service => service.id !== id);
       delete pricing.prices[id];
-      if (pricing.openingOffer?.prices) delete pricing.openingOffer.prices[id];
+      (pricing.offers || []).forEach(offer => { if (offer.prices) delete offer.prices[id]; });
       services = pricing.services;
       savePricing(); renderPricing(); populateBookingOptions(); renderReports();
     });

@@ -50,6 +50,7 @@
         <button type="button" data-view="reports" data-admin-only><span class="nav-icon">◫</span><span>التقارير</span></button>
         <button type="button" data-view="expenses" data-admin-only><span class="nav-icon">−</span><span>المصروفات</span></button>
         <button type="button" data-view="pricing" data-admin-only><span class="nav-icon">ج.م</span><span>الأسعار والخدمات</span></button>
+        <button type="button" data-view="offers" data-admin-only><span class="nav-icon">%</span><span>إنشاء وتعديل العروض</span></button>
         <button type="button" data-view="settings" data-admin-only><span class="nav-icon">⚙</span><span>إعدادات النظام</span></button>
       </nav>
 
@@ -206,16 +207,22 @@
         <section class="view" data-view-panel="pricing" hidden data-admin-only>
           <div class="section-head"><div><h2>إعداد الأسعار والخدمات</h2><p>تُستخدم الأسعار الجديدة للحجوزات الجديدة فقط. تبقى أسعار الحجوزات السابقة محفوظة.</p></div><button class="primary-button" id="addServiceButton" type="button">إضافة خدمة</button></div>
           <div class="filter-bar pricing-toolbar"><button class="ghost-button" id="addVehicleButton" type="button">إضافة فئة سيارة</button><span class="pricing-hint">الخانة الفارغة تعني أن السعر لم يُعتمد بعد.</span></div>
-          <article class="panel-card offer-settings">
-            <div class="panel-head"><div><h3>عرض الافتتاح</h3><p>يطبق سعر العرض على الحجوزات التي يوافق موعدها تاريخ الافتتاح.</p></div></div>
-            <div class="form-grid three">
-              <label><span>اسم العرض</span><input id="offerName" maxlength="80"></label>
-              <label><span>تاريخ الافتتاح</span><input id="offerDate" type="date"></label>
-              <label class="switch-label"><span>تفعيل العرض</span><input id="offerEnabled" type="checkbox"></label>
-            </div>
-            <p class="pricing-hint" id="offerStatus"></p>
-          </article>
           <div class="table-card"><div class="table-wrap"><table class="pricing-table"><thead id="pricingTableHead"></thead><tbody id="pricingTableBody"></tbody></table></div></div>
+        </section>
+        <section class="view" data-view-panel="offers" hidden data-admin-only>
+          <div class="section-head"><div><h2>إنشاء وتعديل العروض</h2><p>حدد أسعار العرض ومدته وفعّله عند الحاجة.</p></div><button class="primary-button" id="newOffer" type="button">إضافة عرض</button></div>
+          <div id="offerList" class="offer-list"></div>
+          <article class="panel-card offer-settings" id="offerEditor" hidden>
+            <form id="offerForm" class="form-grid three">
+              <label><span>اسم العرض</span><input id="offerName" maxlength="80" required></label>
+              <label><span>تاريخ البداية</span><input id="offerStart" type="date" required></label>
+              <label><span>تاريخ النهاية</span><input id="offerEnd" type="date" required></label>
+              <label><span>مدة العرض بالأيام</span><input id="offerDays" type="number" min="1" max="366" value="7"></label>
+              <label class="switch-label"><span>تفعيل العرض</span><input id="offerEnabled" type="checkbox"></label>
+              <div class="full table-wrap"><table class="pricing-table"><thead id="offerPriceHead"></thead><tbody id="offerPriceBody"></tbody></table></div>
+              <div class="full modal-actions"><button class="ghost-button" id="cancelOffer" type="button">إلغاء</button><button class="primary-button" type="submit">حفظ العرض</button></div>
+            </form>
+          </article>
         </section>
         <section class="view" data-view-panel="settings" hidden data-admin-only>
           <div class="section-head"><div><h2>إعدادات النظام</h2><p>خصص هوية لوحة الإدارة وتفضيلات التشغيل.</p></div></div>

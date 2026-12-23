@@ -452,6 +452,10 @@ tbody tr:hover { background: #fffdf5; }
 .pricing-table { min-width: 620px; }
 .pricing-table input { min-width: 100px; }
 .offer-settings { margin-bottom: 16px; padding: 18px; }
+.offer-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.offer-list .offer-settings { margin-bottom: 0; }
+#offerEditor .table-wrap { width: 100%; }
+#offerEditor input[type="number"] { min-width: 95px; }
 .offer-settings .form-grid { margin-bottom: 10px; }
 .price-fields { display: grid; gap: 8px; }
 .price-fields label { display: grid; gap: 3px; }
