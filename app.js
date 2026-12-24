@@ -76,7 +76,7 @@
     const old = value.openingOffer;
     const end = old.date || "";
     const opening = { id: "opening", name: old.name || "عرض الافتتاح", start: end, end, enabled: Boolean(old.enabled && end), prices: old.prices || {} };
-    const yearEnd = { id: "year-end", name: "تخفيضات نهاية العام", start: "", end: "", enabled: false, prices: {
+    const yearEnd = { id: "year-end", name: "تخفيضات نهاية العام", start: localDate(), end: "2026-12-31", enabled: true, datesVersion: 1, prices: {
       complete: { small: 267, medium: 307, large: 387 },
       external: { small: 167, medium: 207, large: 277 }
     }};
@@ -95,7 +95,22 @@
       restored.services = clone(defaultPricing.services);
       restored.prices = clone(defaultPricing.prices);
     }
-    return migrateOffers(applyOpeningPrices(restored));
+    return migrateYearEndOffer(migrateOffers(applyOpeningPrices(restored)));
+  }
+
+  function migrateYearEndOffer(value) {
+    const offer = value?.offers?.find(item => item.id === "year-end" || item.name === "تخفيضات نهاية العام");
+    if (!offer || offer.datesVersion >= 1) return value;
+    return {
+      ...value,
+      offers: value.offers.map(item => item === offer ? {
+        ...item,
+        start: item.start || localDate(),
+        end: "2026-12-31",
+        enabled: true,
+        datesVersion: 1
+      } : item)
+    };
   }
 
   function readPricing() {
@@ -445,6 +460,7 @@
       }
     });
     const migrateOffer = session?.role === "admin" && remote.pricing && !remote.pricing.offers && !localStorage.getItem(CLEAR_PENDING_KEY);
+    const migrateYearEndDates = session?.role === "admin" && remote.pricing?.offers?.some(item => (item.id === "year-end" || item.name === "تخفيضات نهاية العام") && item.datesVersion < 1);
     if (migrateOffer) pricing = restoreVehicleCategories(remote.pricing);
     else if (remote.pricing?.offers || remote.pricing?.openingOffer) pricing = restoreVehicleCategories(remote.pricing);
     else if (importLocal && session?.role === "admin") pricing = restoreVehicleCategories(local.pricing || remote.pricing);
@@ -454,7 +470,7 @@
     localStorage.setItem(STORAGE.employees, JSON.stringify(employees));
     localStorage.setItem(STORAGE.pricing, JSON.stringify(pricing));
     remoteReady = true;
-    if (migrateOffer || employeeSnapshotsUpdated || importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || deletedEmployeeIds.size !== (remote.deletedEmployeeIds || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
+    if (migrateOffer || migrateYearEndDates || employeeSnapshotsUpdated || importLocal || !remote.pricing?.categories?.length || !remote.pricing?.services?.length || bookings.length !== (remote.bookings || []).length || employees.length !== (remote.employees || []).length || deletedEmployeeIds.size !== (remote.deletedEmployeeIds || []).length || expenses.length !== (remote.expenses || []).length || deletedExpenseIds.size !== (remote.deletedExpenseIds || []).length) scheduleRemoteSync();
   }
 
   function setSession(value) {
@@ -1393,7 +1409,7 @@
       pricing.offers ||= [];
       const enabled = offerField("offerEnabled").checked;
       if (enabled) pricing.offers.forEach(item => { item.enabled = false; });
-      const record = { id: editingOfferId || "offer-" + Date.now(), name: offerField("offerName").value.trim(), start, end, enabled, prices };
+      const record = { id: editingOfferId || "offer-" + Date.now(), name: offerField("offerName").value.trim(), start, end, enabled, prices, ...(editingOfferId === "year-end" ? { datesVersion: 1 } : {}) };
       if (!record.name) return;
       const index = pricing.offers.findIndex(item => item.id === record.id);
       if (index < 0) pricing.offers.push(record); else pricing.offers[index] = record;
